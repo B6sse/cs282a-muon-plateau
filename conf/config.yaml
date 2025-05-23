@@ -1,0 +1,6 @@
+# conf/config.yaml
+defaults:
+  - model: transformer
+  - dataset: single_location_linear_regression
+  - training: defaults
+  - run: defaults

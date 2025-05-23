@@ -1,0 +1,18 @@
+name: single_location_linear_regression
+
+# Task parameters
+dimension: 128
+sequence_length: 256
+p_repeat: 0. # Probability of repeating the special token at pos 0
+burstiness: 1 # Number of positions (including pos 0) where the first token is repeated
+burstiness_eval: null # If set, uses this burstiness value for the second evaluation
+p_repeat_eval: null # If set, uses this p_repeat value for the second evaluation
+show_relevant_token: false # Add one-hot encoding on whether token is relevant to the prediction
+random_relevant_token_positions: false # Place the B relevant tokens at random positions instead of fixed ones (0 and burst_indices)
+size_pool_repetition: 1 # Number of distinct vectors in the pool for repetition. Defaults to 1.
+
+# Dataloader parameters
+batch_size: 64
+iters: 256 # Number of batches to yield per epoch/regeneration cycle
+train_data_size: 8192 # Size of the training buffer (e.g., 64 * 128)
+test_data_size: 5120 # Size of the fixed test set

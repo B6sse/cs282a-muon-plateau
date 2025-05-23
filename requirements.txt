@@ -1,0 +1,9 @@
+hydra-core
+matplotlib
+numpy
+omegaconf
+pandas
+plotly
+torch
+tqdm
+wandb

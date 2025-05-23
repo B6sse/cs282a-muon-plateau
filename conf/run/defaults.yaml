@@ -1,0 +1,14 @@
+pod_name: None
+random_seed: 42
+model_seed: 42
+det_run: true
+hash: None
+out_dir: None
+device: None
+aim_writer: false 
+dtype: 'float32'
+start_from_scratch: true
+exp_name: 'emergence_sparse_attention'
+wandb_writer: false
+wandb_entity: TODO_FILL_WITH_YOUR_WANDB_ENTITY
+log_token_attention: false

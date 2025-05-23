@@ -1,0 +1,13 @@
+iters: 1e6
+batch_size: 128
+lr: 0.001
+wd: 0.0
+opt: 'adam'
+scheduler: 'none'
+eval_interval: 1e4
+save_checkpoint: true
+save_interval: 1e5
+plot_interval: 1e4
+test_data_size: 1e4 
+train_data_size: null 
+loss: 'ce_softmax'
