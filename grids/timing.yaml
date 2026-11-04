@@ -1,0 +1,32 @@
+# Week-1 timing runs: 1000 steps at the hardest setting for each optimizer.
+# Read sec/step from out/timing/*/summary.json (elapsed_sec / final_step) or the log.
+name: timing
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 4096
+  dataset.test_data_size: 2048
+  dataset.dimension: 128
+  dataset.sequence_length: 256
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 256
+  training.batch_size: 32
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 100
+  training.iters: 1000
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.lr: 1e-3
+  run.det_run: false
+  run.wandb_writer: false
+  run.random_seed: 0
+grids:
+  - training.opt: [adamw, muon]

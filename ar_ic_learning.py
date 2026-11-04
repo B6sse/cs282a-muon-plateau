@@ -8,7 +8,7 @@ if project_root not in sys.path:
 from exp_utils.setup_exp import set_exp
 import hydra
 from omegaconf import DictConfig, OmegaConf
-from exp_utils.utils import get_opt_scheduler, instantiate_filtered
+from exp_utils.utils import get_opt_scheduler_cfg, instantiate_filtered
 from experiments.ar_ic.train import train_model
 from exp_utils.utils import CustomNLLLoss, save_checkpoint, load_checkpoint
 from data.ass_recall.ar_dataloader import InContextAssociationDataloader
@@ -50,14 +50,7 @@ def main(config: DictConfig) -> None:
     # model = torch.compile(model)
 
     # 3. Create the optimizer and scheduler
-    optimizer, scheduler = get_opt_scheduler(
-        config.training.lr,
-        config.training.wd,
-        config.training.iters,
-        config.training.scheduler,
-        config.training.opt,
-        model,
-    )
+    optimizer, scheduler = get_opt_scheduler_cfg(config.training, model)
 
     # We'll track which iteration we are on
     iteration = 0

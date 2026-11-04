@@ -1,9 +1,11 @@
+torch>=2.9
 hydra-core
-matplotlib
-numpy
 omegaconf
+numpy
 pandas
+matplotlib
 plotly
-torch
 tqdm
 wandb
+pyyaml
+pytest

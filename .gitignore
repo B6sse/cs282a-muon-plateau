@@ -1,17 +1,16 @@
-# Ignore the out folder
+# experiment outputs (NOT the models/ code directory)
 out/
-output/
 outputs/
-models/
-wandb_id.txt
-
-# Ignore the wandb folder
+multirun/
+out/**/models/
 wandb/
+wandb_id.txt
+figures/*.png
 .vscode/
 env/
+.venv/
 cache/
-
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
-*$py.class
+.pytest_cache/
+.DS_Store

@@ -24,9 +24,22 @@ def train_model(
     eval_loader_generalization=None,
     config=None,
     save_checkpoint=True,
+    metrics_logger=None,
+    stop_threshold=None,
+    steps_after_emergence=0,
+    stop_multiple=1.0,
 ):
     """
     Trains the model for the Single Location Linear Regression task.
+
+    Additions for the Muon project:
+      metrics_logger: exp_utils.metrics_logger.MetricsLogger, writes metrics.csv.
+      stop_threshold / steps_after_emergence: early stopping. When the ID eval loss first
+        falls to <= stop_threshold ("emergence") at step s, training continues until
+        max(s + steps_after_emergence, stop_multiple * s) and then stops (stop_multiple=2
+        gives "train for twice the plateau"). training.iters stays a hard cap.
+      Every step also accumulates the cumulative update norm sum_t ||theta_{t+1} - theta_t||_F,
+      which lets us measure plateau length in parameter movement instead of steps.
 
     Args:
         model: The model to train (expects input shape [batch, seq_len, dim]).
@@ -55,6 +68,12 @@ def train_model(
 
     train_loss_history = []
     eval_loss_history = {"ID": [], "OOD": []}  # Store eval loss for both ID and OOD
+    eval_steps = []
+    cum_update_norm = 0.0  # sum over steps of ||delta theta||_F
+    cum_update_norm_history = []
+    emergence_step = None
+    stop_at = None
+    params = [p for p in model.parameters() if p.requires_grad]
 
     for _, (X_batch, Y_batch) in tqdm(
         enumerate(train_loader), total=remaining_iters, initial=iteration
@@ -80,6 +99,17 @@ def train_model(
                 config=config,
             )
             eval_loss_history["ID"].append(eval_loss_ID)
+            eval_steps.append(iteration)
+            cum_update_norm_history.append(cum_update_norm)
+            if (
+                stop_threshold is not None
+                and emergence_step is None
+                and eval_loss_ID <= stop_threshold
+            ):
+                emergence_step = iteration
+                stop_at = max(iteration + int(steps_after_emergence), int(float(stop_multiple) * iteration))
+                print(f"Emergence: ID eval loss {eval_loss_ID:.4f} <= {stop_threshold} at step {iteration}; "
+                      f"stopping at step {stop_at}.")
 
             # Secondary evaluation (if provided)
             if eval_loader_generalization is not None:
@@ -113,7 +143,14 @@ def train_model(
 
         # Backward and optimize
         loss.backward()
-        optimizer.step()  # Adam step calculation happens here
+        with torch.no_grad():
+            before = [p.detach().clone() for p in params]
+        optimizer.step()
+        with torch.no_grad():
+            sq = 0.0
+            for p, b in zip(params, before):
+                sq += (p.detach() - b).pow(2).sum().item()
+            cum_update_norm += sq ** 0.5
 
         # Log Adam gradient rescaling magnitude
         if (
@@ -158,6 +195,18 @@ def train_model(
             train_loss_history.append(current_train_loss)
             if wandb_writer is not None:
                 wandb_writer.log({"Train Loss/MSE": current_train_loss}, step=iteration)
+                wandb_writer.log({"cum_update_norm": cum_update_norm}, step=iteration)
+            if metrics_logger is not None:
+                metrics_logger.log(
+                    {
+                        "step": iteration,
+                        "train_loss": current_train_loss,
+                        "eval_loss_ID": eval_loss_history["ID"][-1],
+                        "eval_loss_OOD": eval_loss_history["OOD"][-1] if eval_loss_history["OOD"] else "",
+                        "cum_update_norm": cum_update_norm,
+                        "lr": optimizer.param_groups[0]["lr"],
+                    }
+                )
 
         # Save checkpoint
         if save_checkpoint and iteration % save_interval == 0 and iteration > 0:
@@ -174,10 +223,18 @@ def train_model(
         if torch.isnan(loss).any():
             print(f"NaN loss encountered at iteration {iteration}. Stopping training.")
             break
+        if stop_at is not None and iteration >= stop_at:
+            print(f"Early stop at step {iteration} ({steps_after_emergence} steps after emergence).")
+            break
 
     # Return collected histories
     results = {
         "train_loss_history": train_loss_history,
         "eval_loss_history": eval_loss_history,
+        "eval_steps": eval_steps,
+        "cum_update_norm_history": cum_update_norm_history,
+        "cum_update_norm": cum_update_norm,
+        "emergence_step": emergence_step,
+        "final_step": iteration,
     }
     return results

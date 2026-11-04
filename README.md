@@ -1,154 +1,78 @@
-# Companion code for "The emergence of sparse attention: impact of data distribution and benefits of repetition"
+# Does the optimizer change when in-context retrieval emerges?
 
-This repository contains the code used for the experiments in the paper "The emergence of sparse attention: impact of data distribution and benefits of repetition".
+CS 182/282A final project (UC Berkeley, fall 2026). We train small transformers on the
+single-location retrieval task of Zucchet et al. (2025) with **AdamW** and **Muon**, measure
+how long the loss plateau lasts before attention becomes sparse, and fit power laws in input
+dimension `d` and context length `T`.
 
-## Structure of the code
+The training code is the authors' (see `NOTICE.md`); what we added is listed below.
 
-The codebase is organized as follows:
+## Setup
 
-*   `ar_ic_learning.py`: Entry point for in-context associative recall learning experiments.
-*   `sl_lr_learning.py`: Entry point for single location linear regression learning experiments.
-*   `conf/`: Contains configuration files for models, datasets, training, and runs, managed by Hydra.
-    *   `config.yaml`: Main configuration file specifying defaults.
-    *   `dataset/`: Dataset-specific configurations.
-    *   `model/`: Model-specific configurations.
-    *   `run/`: Run-specific configurations (e.g., W&B details).
-    *   `training/`: Training-specific configurations.
-*   `data/`: Contains data loading and generation scripts.
-    *   `ass_recall/`: For associative recall tasks.
-    *   `single_location_linear_regression/`: For single location linear regression tasks.
-*   `exp_utils/`: Utility functions for setting up and running experiments.
-*   `experiments/`: Contains experiment-specific logic, including training and evaluation loops.
-    *   `ar_ic/`: For associative recall in-context learning.
-    *   `single_location_linear_regression/`: For single location linear regression.
-*   `figures/`: Contains Jupyter notebooks and Python scripts for generating figures.
-*   `models/`: Implementation of transformer models and components.
-*   `outputs/`: Default directory for experiment outputs (can be overridden by Hydra).
-*   `sweeps/`: Contains W&B sweep configuration files and scripts to launch sweeps.
+```bash
+pip install -r requirements.txt           # PyTorch >= 2.9 is needed for torch.optim.Muon
+python -m pytest tests/test_muon.py -q    # 2 tests pass now; the rest once optim/muon_ours.py is written
+```
 
-## How to run an experiment
+On a rented GPU machine: `bash scripts/setup_vast.sh` (installs a torch build matching the
+driver, then runs the checks).
 
-1.  **Install requirements:**
-    ```bash
-    pip install -r requirements.txt
-    ```
+## Running experiments
 
-2.  **Set W&B entity:**
-    Before running sweeps, ensure your W&B entity is set. You can either:
-    *   Set the `WANDB_ENTITY` environment variable:
-        ```bash
-        export WANDB_ENTITY=<your_wandb_entity>
-        ```
-    *   Or, modify `conf/run/defaults.yaml` to replace `TODO_FILL_WITH_YOUR_WANDB_ENTITY` with your actual W&B entity.
+All runs go through one launcher that spreads jobs over GPUs and skips finished jobs on restart:
 
-3.  **Running single experiments:**
-    You can run individual experiments using the main entry points:
-    *   For associative recall:
-        ```bash
-        python ar_ic_learning.py <experiment_configs>
-        ```
-    *   For single location linear regression:
-        ```bash
-        python sl_lr_learning.py <experiment_configs>
-        ```
-    `<experiment_configs>` are Hydra-style overrides. For example, to change the learning rate, you might use `training.lr=0.0001`.
+```bash
+python scripts/run_grid.py grids/smoke_cpu.yaml --gpus cpu --per-gpu 2   # 3 min on a laptop
+python scripts/run_grid.py grids/timing.yaml    --gpus 0                 # sec/step at the hardest setting
+bash   scripts/report_timing.sh 0.20                                     # projects GPU-hours and cost
+python scripts/run_grid.py grids/lr_sweep.yaml  --gpus 0,1 --per-gpu 2   # experiment 1 (40 runs)
+python analysis/plateau.py out/lr_sweep --best-lr                        # pick lr per optimizer
+# -> write the chosen lrs into grids/main_grid.yaml and grids/controls.yaml
+python scripts/run_grid.py grids/main_grid.yaml --gpus 0,1 --per-gpu 2   # experiment 2 (96 runs)
+python scripts/run_grid.py grids/controls.yaml  --gpus 0,1 --per-gpu 2   # experiment 3 (12 runs)
+```
 
-4.  **Launching sweeps with W&B:**
-    To launch a W&B sweep, use the `launch_local_sweep.sh` script:
-    ```bash
-    bash sweeps/launch_local_sweep.sh [GPU_DEVICES] <SWEEP_CONFIG_FILE>
-    ```
-    *   `[GPU_DEVICES]` (optional): Comma-separated list of GPU devices to use (e.g., "0,1"). Defaults to "0 1 2 3".
-    *   `<SWEEP_CONFIG_FILE>`: Path to the sweep configuration YAML file (e.g., `sweeps/ar_figure_4.yaml`).
+A single run is plain Hydra:
 
-    The script will start a W&B sweep and then launch agents on the specified GPU devices.
+```bash
+python sl_lr_learning.py training.opt=muon training.lr=3e-3 training.muon_groups=attention \
+    dataset.dimension=64 dataset.sequence_length=128 dataset.show_relevant_token=true \
+    dataset.random_relevant_token_positions=true training.stop_threshold=0.1 training.stop_multiple=2
+```
 
-### Main hyperparameters
+Every run writes `out/<grid>/<hash>/metrics.csv` (loss curves, cumulative update norm) and
+`summary.json` (plateau length at thresholds 0.6/0.4/0.2/0.1, in steps and in update norm).
 
-Hyperparameters are managed via Hydra configuration files located in the `conf` directory. Key hyperparameters include:
+## Analysis
 
-*   **Model (`conf/model/transformer.yaml`):**
-    *   `n_layers`: Number of transformer layers.
-    *   `n_heads`: Number of attention heads.
-    *   `embedding_dim`: Dimension of embeddings.
-    *   `pos_enc`: Type of positional encoding.
-*   **Dataset (e.g., `conf/dataset/single_location_linear_regression.yaml`):**
-    *   `dimension`: Input dimension.
-    *   `sequence_length`: Length of input sequences.
-    *   `p_repeat`: Probability of repeating a special token (for relevant tasks).
-    *   `batch_size`: Batch size for training.
-*   **Training (`conf/training/defaults.yaml`):**
-    *   `iters`: Total training iterations.
-    *   `lr`: Learning rate.
-    *   `wd`: Weight decay.
-    *   `opt`: Optimizer type (e.g., 'adam', 'sgd').
-    *   `scheduler`: Learning rate scheduler.
-    *   `eval_interval`: Frequency of evaluation.
+```bash
+python analysis/plateau.py out/main_grid --table                  # mean +- s.e.m. per (opt, d, T)
+python analysis/plateau.py out/main_grid --fit                    # a, b with 95% seed-bootstrap CIs
+python analysis/plateau.py out/main_grid --fit --update-norm      # control (i): plateau in parameter movement
+python analysis/plateau.py out/main_grid --curves figures/curves.png
+```
 
-## How to replicate figures
+Runs that never reached the threshold are listed, never silently dropped.
 
-The following outlines how to replicate the figures presented in the paper:
+## Optimizer options (`conf/training/defaults.yaml`)
 
-*   **Figure 1 (Theory - Analysis vanilla dynamics):**
-    *   Generate plot: `figures/theory.ipynb`
+| option | values | meaning |
+|---|---|---|
+| `training.opt` | `adamw`, `adam`, `sgd`, `muon`, `muon_ours` | `muon` = `torch.optim.Muon` on hidden matrices + AdamW elsewhere; `muon_ours` = our implementation |
+| `training.muon_groups` | `all`, `attention`, `mlp` | which hidden matrices Muon updates (control ii) |
+| `training.adamw_lr` | float or null | lr for the non-Muon parameters (null = same as `training.lr`) |
+| `training.stop_threshold` | float or null | early stop once ID eval loss <= threshold ... |
+| `training.steps_after_emergence`, `training.stop_multiple` | int, float | ... after this many more steps / until this multiple of the emergence step |
 
-*   **Figure 2 (Theory - Analysis repetition dynamics):**
-    *   Generate plot: `figures/theory.ipynb`
+## What we changed relative to Zucchet et al.
 
-*   **Figure 3 (Linear regression - In-context and cross-sample generalization):**
-    *   Run sweeps: `sweeps/lr_figure_3_base.yaml`, `sweeps/lr_figure_3_cross_sample.yaml`, `sweeps/lr_figure_3_in_context.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
+- `optim/factory.py`: optimizer factory with Muon + AdamW parameter groups and group-wise variants.
+- `optim/muon_ours.py`: **our own Muon** (to be completed by us; `tests/test_muon.py` checks it against `torch.optim.Muon`).
+- `experiments/single_location_linear_regression/train.py`: cumulative update norm, early stopping, CSV logging.
+- `sl_lr_learning.py`: uses the factory; writes `summary.json` for every run (not only with W&B).
+- `exp_utils/metrics_logger.py`, `scripts/run_grid.py`, `grids/*.yaml`, `analysis/plateau.py`, `scripts/setup_vast.sh`: new.
+- Removed an unused `aim` import; fixed `.gitignore` so the `models/` code directory is tracked.
 
-*   **Figure 4 (Associative recall - vanilla dynamics):**
-    *   Run sweep: `sweeps/ar_figure_4.yaml`
-    *   Generate plot: `figures/associative_recall.ipynb`
+## Team
 
-*   **Figure 5 & 16 (Associative recall - Repetition):**
-    *   Run sweeps: `sweeps/ar_figure_5_cross_sample.yaml`, `sweeps/ar_figure_5_in_context.yaml`
-    *   Generate plot: `figures/associative_recall.ipynb`
-
-*   **Figure 6 (Appendix theory: Loss visualization):**
-    *   Generate plot: `figures/theory.ipynb`
-
-*   **Figure 7 (Appendix theory: Initial dynamics vs true dynamics):**
-    *   Generate plot: `figures/theory.ipynb`
-
-*   **Figure 8 (Appendix theory: late phase analysis):**
-    *   Generate plot: `figures/theory.ipynb`
-
-*   **Figure 9 (Appendix linear regression - comparison theory and practice):**
-    *   Run sweep: `sweeps/lr_figure_9.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
-
-*   **Figure 10 (Appendix theory - effect of repetition):**
-    *   Generate plot: `figures/theory.ipynb`.
-
-*   **Figure 11 (Appendix linear regression - dynamics learned transformer):**
-    *   Run sweep: `sweeps/lr_figure_11.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
-
-*   **Figure 12 (Appendix linear regression - Learning dynamics with cross sample repetition):**
-    *   Run: taken from `sweeps/lr_figure_3_cross_sample.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
-
-*   **Figure 13 (Appendix linear regression - Effect of model depth and width (layers/heads)):**
-    *   Run sweep: `sweeps/lr_figure_13.yaml`
-    *   Generate plot:  `figures/validation_theory.ipynb`.
-
-*   **Figure 14 (Appendix linear regression - Role of task details):**
-    *   Run sweep: `sweeps/lr_figure_14.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
-
-*   **Figure 15 (Appendix linear regression - Role of optimizer):**
-    *   Run sweep: `sweeps/lr_figure_15_sgd.yaml` and `sweeps/lr_figure_13.yaml`
-    *   Generate plot: `figures/validation_theory.ipynb`.
-
-*   **Figure 17 (Appendix associative recall - Visualization attention):**
-    *   Run sweep: `sweeps/ar_figure_17.yaml`
-    *   Generate plot: `figures/associative_recall.ipynb`.
-
-**Note on generating figures:**
-The Jupyter notebooks in the `figures/` directory (`associative_recall.ipynb`, `theory.ipynb`, `validation_theory.ipynb`) are used to process the results from W&B and generate the plots. You will likely need to:
-1.  Ensure the W&B run paths or IDs corresponding to your sweeps are correctly referenced in the notebooks.
-2.  Execute the notebooks to regenerate the figures.
-The `figures/wandb_utils.py` and `figures/matplotlib_utils.py` contain helper functions for fetching data from W&B and plotting.
+Johannes E. Bastiansen, Leo Lie McGrath, Paul H. Morud, Levon (fill in).

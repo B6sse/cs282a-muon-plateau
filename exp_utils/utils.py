@@ -11,6 +11,26 @@ import random
 import numpy as np
 
 
+def get_opt_scheduler_cfg(training_cfg, model):
+    """Build optimizer (incl. Muon variants, see optim/factory.py) and scheduler from the training config."""
+    from optim.factory import build_optimizer
+
+    optimizer = build_optimizer(training_cfg, model)
+    scheduler = _make_scheduler(optimizer, int(float(training_cfg.iters)), str(training_cfg.scheduler))
+    return optimizer, scheduler
+
+
+def _make_scheduler(optimizer, iters, scheduler):
+    if scheduler.lower() == "lin_warmup_cosine":
+        warmup_epochs = iters // 100
+        warmup_scheduler = LambdaLR(optimizer, lr_lambda=lambda epoch: epoch / warmup_epochs)
+        cosine_scheduler = CosineAnnealingLR(optimizer, T_max=iters - warmup_epochs, eta_min=0)
+        return SequentialLR(
+            optimizer, schedulers=[warmup_scheduler, cosine_scheduler], milestones=[warmup_epochs]
+        )
+    return None
+
+
 def get_opt_scheduler(lr, wd, iters, scheduler, opt, model):
     if opt.lower() == "adam":
         optimizer = Adam(model.parameters(), lr=lr, weight_decay=wd)

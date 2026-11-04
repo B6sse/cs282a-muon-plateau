@@ -16,12 +16,14 @@ from exp_utils.setup_exp import set_exp
 import hydra
 from omegaconf import DictConfig, OmegaConf
 from exp_utils.utils import (
-    get_opt_scheduler,
+    get_opt_scheduler_cfg,
     instantiate_filtered,
     save_checkpoint,
     save_tensor,
     load_checkpoint,
 )
+from exp_utils.metrics_logger import MetricsLogger, plateau_length
+import json
 
 # Adjusted imports for the new task
 from experiments.single_location_linear_regression.train import train_model
@@ -92,14 +94,8 @@ def main(config: DictConfig) -> None:
     # model = torch.compile(model)
 
     # 3. Create the optimizer and scheduler
-    optimizer, scheduler = get_opt_scheduler(
-        config.training.lr,
-        config.training.wd,
-        config.training.iters,
-        config.training.scheduler,
-        config.training.opt,
-        model,
-    )
+    optimizer, scheduler = get_opt_scheduler_cfg(config.training, model)
+    metrics_logger = MetricsLogger(config.run.out_dir) if config.training.get("csv_log", True) else None
 
     # Track iteration number
     iteration = 0
@@ -205,10 +201,14 @@ def main(config: DictConfig) -> None:
         plot_interval=config.training.plot_interval,
         config=config,
         save_checkpoint=config.training.save_checkpoint,
+        metrics_logger=metrics_logger,
+        stop_threshold=config.training.get("stop_threshold", None),
+        steps_after_emergence=config.training.get("steps_after_emergence", 0),
+        stop_multiple=config.training.get("stop_multiple", 1.0),
     )
 
     # 10. Final save
-    final_iter = iteration + remaining_iters
+    final_iter = loss_histories["final_step"]
     if config.training.save_checkpoint:
         save_checkpoint(
             f"{config.run.out_dir}/models/model_{final_iter}.pth",
@@ -225,60 +225,49 @@ def main(config: DictConfig) -> None:
     else:
         print(f"Training finished. Checkpoint saving disabled.")
 
-    # 11. Process loss histories and log final metrics to WandB
+    # 11. Summary: plateau lengths at several thresholds, written to summary.json (and W&B if used)
+    ev = loss_histories["eval_loss_history"]
+    steps = loss_histories["eval_steps"]
+    cum = loss_histories["cum_update_norm_history"]
+    thresholds = [0.6, 0.4, 0.2, 0.1]  # 0 prediction gives loss 1; Zucchet et al. use 0.4 (notebooks) / 0.1 (script)
+    summary = {
+        "opt": str(config.training.opt),
+        "muon_groups": str(config.training.get("muon_groups", "all")),
+        "lr": float(config.training.lr),
+        "wd": float(config.training.wd),
+        "dimension": int(config.dataset.dimension),
+        "sequence_length": int(config.dataset.sequence_length),
+        "seed": int(config.run.random_seed),
+        "n_params": int(sum(p.numel() for p in model.parameters())),
+        "final_step": int(final_iter),
+        "max_iters": int(float(config.training.iters)),
+        "emergence_step": loss_histories["emergence_step"],
+        "final_train_loss": loss_histories["train_loss_history"][-1] if loss_histories["train_loss_history"] else None,
+        "final_eval_loss_ID": ev["ID"][-1] if ev["ID"] else None,
+        "final_eval_loss_OOD": ev["OOD"][-1] if ev["OOD"] else None,
+        "cum_update_norm_total": loss_histories["cum_update_norm"],
+        "exploded": any(ev["ID"][i] > 1.2 * ev["ID"][i - 1] + 0.05 for i in range(1, len(ev["ID"]))),
+        "elapsed_sec": metrics_logger and round(__import__("time").time() - metrics_logger.start, 1),
+    }
+    for thr in thresholds:
+        pl = plateau_length(steps, ev["ID"], thr)
+        summary[f"plateau_steps@{thr}"] = pl
+        # cumulative update norm at the same point (interpolated on the eval grid)
+        if pl != float("inf") and len(steps) > 1:
+            j = max(1, min(len(steps) - 1, next(k for k, st in enumerate(steps) if st >= pl)))
+            frac = (pl - steps[j - 1]) / max(1, steps[j] - steps[j - 1])
+            summary[f"plateau_update_norm@{thr}"] = cum[j - 1] + frac * (cum[j] - cum[j - 1])
+        else:
+            summary[f"plateau_update_norm@{thr}"] = float("inf")
+    if metrics_logger is not None:
+        metrics_logger.write_summary(summary)
+        metrics_logger.close()
+    else:
+        with open(os.path.join(config.run.out_dir, "summary.json"), "w") as f:
+            json.dump(summary, f, indent=2, default=float)
+    print("Summary:", json.dumps(summary, indent=2, default=float))
     if wandb_writer:
-        print("Processing loss histories and logging final summary metrics to WandB...")
-
-        train_loss_history = loss_histories["train_loss_history"]
-        eval_loss_history = loss_histories["eval_loss_history"]
-
-        final_train_loss = train_loss_history[-1] if train_loss_history else None
-        final_eval_loss_ID = (
-            eval_loss_history["ID"][-1] if len(eval_loss_history.get("ID")) > 0 else None
-        )
-        final_eval_loss_OOD = (
-            eval_loss_history["OOD"][-1] if len(eval_loss_history.get("OOD")) > 0 else None
-        )
-
-        plateau_length_iter = float("inf")  # Default if plateau not reached
-        run_exploded = False
-        previous_eval_loss = None
-
-        threshold = 0.1  # Arbitrary, 0 prediction gives loss of 1
-
-        for i in range(1, len(eval_loss_history["ID"])):
-            current_loss = eval_loss_history["ID"][i]
-
-            # Check for plateau
-            if plateau_length_iter == float("inf") and current_loss <= threshold:
-                prev_loss = eval_loss_history["ID"][i - 1]
-                # Linear interpolation
-                if (
-                    prev_loss > threshold and prev_loss != current_loss
-                ):  # Ensure loss crossed threshold and avoid division by zero
-                    plateau_length_iter = int(
-                        config.training.eval_interval
-                        * (i - 1 + (prev_loss - threshold) / (prev_loss - current_loss))
-                    )
-
-                # Check for explosion
-                if previous_eval_loss is not None:
-                    if current_loss > 1.2 * previous_eval_loss:
-                        run_exploded = True
-
-                previous_eval_loss = current_loss
-
-        # Log summary metrics
-        wandb_writer.summary.update(
-            {
-                "final_train_loss": final_train_loss,
-                "final_eval_loss_ID": final_eval_loss_ID,
-                "final_eval_loss_OOD": final_eval_loss_OOD,
-                "plateau_length": plateau_length_iter,
-                "run_exploded": run_exploded,
-            }
-        )
-
+        wandb_writer.summary.update({k: v for k, v in summary.items() if v != float("inf")})
         wandb_writer.finish()
 
 

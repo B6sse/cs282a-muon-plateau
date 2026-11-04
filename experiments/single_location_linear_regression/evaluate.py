@@ -2,7 +2,7 @@ import torch
 import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
-from aim import Image
+# from aim import Image  # removed: unused and not in requirements
 import wandb
 from tqdm import tqdm
 
