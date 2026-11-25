@@ -3,7 +3,6 @@
 Supported ``training.opt`` values:
   adam, sgd, adamw   -- as in the original code base (one group, all parameters)
   muon               -- torch.optim.Muon on hidden weight matrices, AdamW on the rest
-  muon_ours          -- our own Muon (optim/muon_ours.py) on hidden weight matrices, AdamW on the rest
 
 ``training.muon_groups`` selects which hidden matrices Muon handles:
   all        -- attention (W_Q, W_K, W_V, W_out) and MLP (W_F1, W_F2) weights   [default]
@@ -94,7 +93,7 @@ def build_optimizer(training_cfg, model):
     if opt == "adamw":
         return AdamW(model.parameters(), lr=lr, weight_decay=wd)
 
-    if opt in ("muon", "muon_ours"):
+    if opt == "muon":
         muon_groups = str(training_cfg.get("muon_groups", "all"))
         adamw_lr = float(training_cfg.get("adamw_lr") or lr)
         momentum = float(training_cfg.get("muon_momentum", 0.95))
@@ -102,14 +101,9 @@ def build_optimizer(training_cfg, model):
         muon_params, adamw_params, muon_names = split_param_groups(model, muon_groups)
         print(f"[optim] Muon ({opt}, groups={muon_groups}) on {len(muon_params)} matrices: {muon_names}")
         print(f"[optim] AdamW on {len(adamw_params)} remaining tensors, lr={adamw_lr}")
-        if opt == "muon":
-            muon = torch.optim.Muon(
-                muon_params, lr=lr, weight_decay=wd, momentum=momentum, nesterov=True, ns_steps=ns_steps
-            )
-        else:
-            from optim.muon_ours import MuonOurs
-
-            muon = MuonOurs(muon_params, lr=lr, weight_decay=wd, momentum=momentum, ns_steps=ns_steps)
+        muon = torch.optim.Muon(
+            muon_params, lr=lr, weight_decay=wd, momentum=momentum, nesterov=True, ns_steps=ns_steps
+        )
         adamw = AdamW(adamw_params, lr=adamw_lr, weight_decay=wd)
         return CombinedOptimizer([muon, adamw])
 

@@ -1,7 +1,7 @@
-# Experiment 2: scaling-law grid. 2 optimizers x 4 d x 4 T x 3 seeds = 96 runs.
-# FILL IN training.lr for each optimizer from the lr sweep before running
-# (analysis/plateau.py out/lr_sweep --best-lr). Training stops at 2x the emergence step
-# (so loss curves show the drop), with a hard cap of 50k steps.
+# Experiment 2 (scaling grid), FIRST run: 2 optimizers x 4 d x 4 T x 3 seeds = 96 runs.
+# Adam at 1e-4 is the setting of Zucchet et al. (used as a reproduction); Muon at 3e-3 is an
+# untuned second Muon rate. The tuned rates are in main_tuned.yaml. Training stops at 2x the
+# emergence step (so loss curves show the drop), with a hard cap of 50k steps.
 name: main_grid
 program: sl_lr_learning.py
 fixed:
@@ -31,12 +31,12 @@ fixed:
   run.wandb_writer: false
 grids:
   - training.opt: [adamw]
-    training.lr: [1e-4]        # <-- replace with the tuned AdamW lr
+    training.lr: [1e-4]        # learning rate of Zucchet et al.
     dataset.dimension: [16, 32, 64, 128]
     dataset.sequence_length: [32, 64, 128, 256]
     run.random_seed: [0, 1, 2]
   - training.opt: [muon]
-    training.lr: [3e-3]        # <-- replace with the tuned Muon lr
+    training.lr: [3e-3]        # not tuned
     dataset.dimension: [16, 32, 64, 128]
     dataset.sequence_length: [32, 64, 128, 256]
     run.random_seed: [0, 1, 2]

@@ -1,7 +1,6 @@
-# Experiment 2: scaling-law grid. 2 optimizers x 4 d x 4 T x 3 seeds = 96 runs.
-# FILL IN training.lr for each optimizer from the lr sweep before running
-# (analysis/plateau.py out/lr_sweep --best-lr). Training stops at 2x the emergence step
-# (so loss curves show the drop), with a hard cap of 50k steps.
+# Experiment 2 (scaling grid) at the tuned rates: 2 optimizers x 4 d x 4 T x 3 seeds = 96 runs.
+# Rates from the sweep (lr_sweep.yaml): shortest mean plateau at (d, T) = (64, 128) among rates
+# for which all seeds reached the threshold. Training stops at 2x the emergence step, cap 50k.
 name: main_tuned
 program: sl_lr_learning.py
 fixed:
@@ -31,12 +30,12 @@ fixed:
   run.wandb_writer: false
 grids:
   - training.opt: [adamw]
-    training.lr: [3e-4]        # <-- replace with the tuned AdamW lr
+    training.lr: [3e-4]        # tuned (sweep)
     dataset.dimension: [16, 32, 64, 128]
     dataset.sequence_length: [32, 64, 128, 256]
     run.random_seed: [0, 1, 2]
   - training.opt: [muon]
-    training.lr: [1e-3]        # <-- replace with the tuned Muon lr
+    training.lr: [1e-3]        # tuned (sweep)
     dataset.dimension: [16, 32, 64, 128]
     dataset.sequence_length: [32, 64, 128, 256]
     run.random_seed: [0, 1, 2]

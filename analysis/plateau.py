@@ -8,6 +8,9 @@ Usage:
     python analysis/plateau.py out/main_grid --curves figures/curves.png
     python analysis/plateau.py out/main_grid --table               # mean +- s.e.m. per cell
 
+This is a quick-look tool for use while experiments run. The figures, tables and numbers in the
+report come from analysis/make_report.py.
+
 Every run directory produced by sl_lr_learning.py contains summary.json with
 plateau_steps@<thr> (first step with ID eval loss <= thr, interpolated) and
 plateau_update_norm@<thr> (cumulative ||delta theta||_F at that point). A run that never
@@ -15,7 +18,7 @@ reached the threshold has value inf and is reported separately, never silently d
 
 The power-law fit is the one used by Zucchet et al.: least squares on
     log T_plateau = log c + a log d + b log T
-over per-cell means. Confidence intervals come from a seed bootstrap: resample the
+over per-cell means, using only cells in which every seed reached the threshold. Confidence intervals come from a seed bootstrap: resample the
 seeds within every (d, T) cell with replacement, refit, repeat B times, report the
 2.5 and 97.5 percentiles.
 """
@@ -55,10 +58,10 @@ def best_lr(df, col):
     n_inf = g[col].apply(lambda s: int(np.isinf(s).sum())).reset_index(name="never_emerged")
     table = table.merge(n_inf, on=["opt_label", "dimension", "sequence_length", "lr"])
     print("\nMean plateau per learning rate (inf = never reached the threshold):")
-    print(table.to_string(index=False, float_format=lambda x: f"{x:.0f}"))
+    print(table.to_string(index=False, float_format=lambda x: f"{x:g}"))
     best = table[np.isfinite(table["mean"])].sort_values("mean").groupby(["opt_label", "dimension", "sequence_length"]).head(1)
     print("\nBest learning rate per setting:")
-    print(best[["opt_label", "dimension", "sequence_length", "lr", "mean"]].to_string(index=False, float_format=lambda x: f"{x:.0f}"))
+    print(best[["opt_label", "dimension", "sequence_length", "lr", "mean"]].to_string(index=False, float_format=lambda x: f"{x:g}"))
     return best
 
 
@@ -74,7 +77,10 @@ def fit_power_law(cell_means):
 
 def fit_with_bootstrap(sub, col, n_boot=2000, seed=0):
     rng = np.random.default_rng(seed)
-    sub = sub[np.isfinite(sub[col])]
+    # Use only cells in which every seed reached the threshold; averaging the seeds that happened
+    # to finish would bias the mean of an incomplete cell downwards.
+    complete = sub.groupby(["dimension", "sequence_length"])[col].transform(lambda s: np.isfinite(s).all())
+    sub = sub[complete]
     cells = sub.groupby(["dimension", "sequence_length"])[col]
     means = cells.mean().reset_index().rename(columns={col: "value"})
     coef, r2 = fit_power_law(means)
@@ -118,7 +124,7 @@ def main():
         t = df.groupby(["opt_label", "dimension", "sequence_length"])[col].agg(
             mean="mean", sem=lambda s: s.std(ddof=1) / math.sqrt(len(s)) if len(s) > 1 else np.nan, n="count")
         print("\nPlateau per cell (mean, s.e.m. over seeds, n):")
-        print(t.to_string(float_format=lambda x: f"{x:.0f}"))
+        print(t.to_string(float_format=lambda x: f"{x:g}"))
 
     if args.fit:
         print("\nPower-law fit  T_plateau = c * d^a * T^b  (95% bootstrap CI over seeds)")

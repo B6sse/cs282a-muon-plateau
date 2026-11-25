@@ -1,3 +1,5 @@
+# DISCARDED first run of experiment 3 (ii): Muon and the Adam part both at 3e-3, which is unstable.
+# Kept for the record; the runs used in the report are in controls_tuned.yaml.
 # Experiment 3 (ii): Muon only on attention weights, or only on MLP weights (AdamW elsewhere),
 # at two settings with 3 seeds. Control (i), plateau length in cumulative update norm, needs no
 # extra runs: every summary.json already stores plateau_update_norm@<threshold>.
@@ -27,7 +29,7 @@ fixed:
   training.stop_multiple: 2.0
   training.steps_after_emergence: 500
   training.opt: muon
-  training.lr: 3e-3            # <-- replace with the tuned Muon lr
+  training.lr: 3e-3            # not tuned; see the note at the top
   run.det_run: false
   run.wandb_writer: false
 grids:

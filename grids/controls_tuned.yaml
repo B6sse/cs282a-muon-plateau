@@ -1,5 +1,5 @@
-# Experiment 3 (ii): Muon only on attention weights, or only on MLP weights (AdamW elsewhere),
-# at two settings with 3 seeds. Control (i), plateau length in cumulative update norm, needs no
+# Experiment 3 (ii): Muon (1e-3) on attention weights only, on MLP weights only, or on both, with
+# Adam (3e-4) on all other parameters, at two settings with 3 seeds. Control (i), plateau length in cumulative update norm, needs no
 # extra runs: every summary.json already stores plateau_update_norm@<threshold>.
 name: controls_tuned
 program: sl_lr_learning.py

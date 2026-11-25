@@ -1,78 +1,116 @@
-# Does the optimizer change when in-context retrieval emerges?
+# Does Muon shorten the plateau before sparse attention emerges?
 
-CS 182/282A final project (UC Berkeley, fall 2026). We train small transformers on the
-single-location retrieval task of Zucchet et al. (2025) with **AdamW** and **Muon**, measure
-how long the loss plateau lasts before attention becomes sparse, and fit power laws in input
-dimension `d` and context length `T`.
+CS 182/282A final project (UC Berkeley, fall 2026), Topic (1) Optimizers.
+Johannes E. Bastiansen, Leo Lie McGrath, Paul H. Morud, Levon Martirosian.
 
-The training code is the authors' (see `NOTICE.md`); what we added is listed below.
+When a transformer has to find one relevant token among `T` inputs, the loss stays almost flat for
+a long time and then drops sharply once attention becomes sparse. Zucchet et al. (NeurIPS 2025)
+showed that the length of this plateau follows a power law in the input dimension `d` and the
+sequence length `T`. We measure how the plateau changes when the hidden weight matrices are
+trained with **Muon** instead of **Adam**.
 
-## Setup
+This repository is a fork of the authors' code (see `NOTICE.md`). It contains what we added, the
+saved output of all our runs, and one script that regenerates every figure and table in our report.
+
+## Results in short (report draft 1)
+
+- Adam at the learning rate of Zucchet et al. (1e-4) reproduces their power law: exponents 1.25 in
+  `d` and 0.77 in `T`, against their 1.29 and 0.80.
+- With one tuned learning rate per optimizer (Adam 3e-4, Muon 1e-3), neither is faster everywhere.
+  Adam leaves the plateau up to 2.1x sooner on the smallest tasks, Muon up to 1.7x sooner on
+  larger ones.
+- Measured in distance moved in weight space instead of steps, the two are close on small tasks
+  and Muon needs 1.1x to 1.6x less on larger ones.
+- For both optimizers the plateau becomes several times longer than the power law predicts once
+  the task is large for the chosen learning rate.
+
+These numbers rest on three seeds per setting. The report lists the caveats.
+
+## Reproduce every figure and table
+
+No GPU is needed and it takes under a minute.
 
 ```bash
-pip install -r requirements.txt           # PyTorch >= 2.9 is needed for torch.optim.Muon
-python -m pytest tests/test_muon.py -q    # 2 tests pass now; the rest once optim/muon_ours.py is written
+pip install -r requirements.txt
+python analysis/make_report.py --results results --out report_assets
 ```
 
-On a rented GPU machine: `bash scripts/setup_vast.sh` (installs a torch build matching the
-driver, then runs the checks).
+This writes `fig_*.pdf` (loss curves, scaling plot, Adam/Muon ratios, learning-rate sweep, training
+against validation loss), `tab_*.tex` (the tables the report includes) and `numbers.txt` (every
+number quoted in the text).
 
-## Running experiments
+## Saved runs (`results/`)
 
-All runs go through one launcher that spreads jobs over GPUs and skips finished jobs on restart:
+One sub-folder per run with `summary.json` (plateau length and final losses), `metrics.csv`
+(losses and cumulative update norm every 50 steps) and `config.yaml`.
+
+| Folder | Runs | What |
+|---|---|---|
+| `lr_sweep` | 40 | 5 learning rates per optimizer at (d, T) = (32, 64) and (64, 128), 2 seeds |
+| `main_grid` | 96 | 16 task sizes, 3 seeds: Adam 1e-4 (setting of Zucchet et al.) and Muon 3e-3 (untuned) |
+| `main_tuned` | 96 | 16 task sizes, 3 seeds: Adam 3e-4 and Muon 1e-3 (tuned in the sweep) |
+| `controls_tuned` | 18 | Muon 1e-3 on attention matrices only, MLP matrices only, or both; Adam 3e-4 on the rest |
+| `controls` | 12 | first run of the control above at 3e-3; discarded, see the report's appendix |
+| `timing` | 2 | 1000-step timing runs |
+
+The 16 task sizes are `d` in {16, 32, 64, 128} times `T` in {32, 64, 128, 256}.
+
+## Rerun the experiments
 
 ```bash
-python scripts/run_grid.py grids/smoke_cpu.yaml --gpus cpu --per-gpu 2   # 3 min on a laptop
-python scripts/run_grid.py grids/timing.yaml    --gpus 0                 # sec/step at the hardest setting
-bash   scripts/report_timing.sh 0.20                                     # projects GPU-hours and cost
-python scripts/run_grid.py grids/lr_sweep.yaml  --gpus 0,1 --per-gpu 2   # experiment 1 (40 runs)
-python analysis/plateau.py out/lr_sweep --best-lr                        # pick lr per optimizer
-# -> write the chosen lrs into grids/main_grid.yaml and grids/controls.yaml
-python scripts/run_grid.py grids/main_grid.yaml --gpus 0,1 --per-gpu 2   # experiment 2 (96 runs)
-python scripts/run_grid.py grids/controls.yaml  --gpus 0,1 --per-gpu 2   # experiment 3 (12 runs)
+pip install -r requirements.txt
+python -m pytest tests/test_muon.py -q          # checks the parameter groups and the optimizer factory
 ```
+
+`torch.optim.Muon` needs PyTorch 2.9 or newer. On a rented GPU machine, `bash scripts/setup_vast.sh`
+installs a matching PyTorch build and runs the checks.
+
+All runs go through one launcher. It spreads jobs over the GPUs, and on restart it skips jobs that
+already finished.
+
+```bash
+python scripts/run_grid.py grids/smoke_cpu.yaml      --gpus cpu --per-gpu 2    # small end-to-end check, a few minutes
+python scripts/run_grid.py grids/lr_sweep.yaml       --gpus 0,1 --per-gpu 3
+python scripts/run_grid.py grids/main_grid.yaml      --gpus 0,1 --per-gpu 3
+python scripts/run_grid.py grids/main_tuned.yaml     --gpus 0,1 --per-gpu 3
+python scripts/run_grid.py grids/controls_tuned.yaml --gpus 0,1 --per-gpu 3
+python analysis/make_report.py --results out --out report_assets
+```
+
+Output goes to `out/<grid name>/`. Everything together took about ten hours on two RTX 3090 Ti.
+The data are generated by the code, so there is no dataset to download.
 
 A single run is plain Hydra:
 
 ```bash
-python sl_lr_learning.py training.opt=muon training.lr=3e-3 training.muon_groups=attention \
+python sl_lr_learning.py training.opt=muon training.lr=1e-3 \
     dataset.dimension=64 dataset.sequence_length=128 dataset.show_relevant_token=true \
     dataset.random_relevant_token_positions=true training.stop_threshold=0.1 training.stop_multiple=2
 ```
 
-Every run writes `out/<grid>/<hash>/metrics.csv` (loss curves, cumulative update norm) and
-`summary.json` (plateau length at thresholds 0.6/0.4/0.2/0.1, in steps and in update norm).
+`analysis/plateau.py` prints quick tables and fits for one output folder while experiments are
+running, for example `python analysis/plateau.py out/lr_sweep --best-lr`.
 
-## Analysis
+## Options we added (`conf/training/defaults.yaml`)
 
-```bash
-python analysis/plateau.py out/main_grid --table                  # mean +- s.e.m. per (opt, d, T)
-python analysis/plateau.py out/main_grid --fit                    # a, b with 95% seed-bootstrap CIs
-python analysis/plateau.py out/main_grid --fit --update-norm      # control (i): plateau in parameter movement
-python analysis/plateau.py out/main_grid --curves figures/curves.png
-```
-
-Runs that never reached the threshold are listed, never silently dropped.
-
-## Optimizer options (`conf/training/defaults.yaml`)
-
-| option | values | meaning |
+| Option | Values | Meaning |
 |---|---|---|
-| `training.opt` | `adamw`, `adam`, `sgd`, `muon`, `muon_ours` | `muon` = `torch.optim.Muon` on hidden matrices + AdamW elsewhere; `muon_ours` = our implementation |
-| `training.muon_groups` | `all`, `attention`, `mlp` | which hidden matrices Muon updates (control ii) |
-| `training.adamw_lr` | float or null | lr for the non-Muon parameters (null = same as `training.lr`) |
-| `training.stop_threshold` | float or null | early stop once ID eval loss <= threshold ... |
-| `training.steps_after_emergence`, `training.stop_multiple` | int, float | ... after this many more steps / until this multiple of the emergence step |
+| `training.opt` | `adamw`, `adam`, `sgd`, `muon` | `muon` = `torch.optim.Muon` on the hidden weight matrices and AdamW on all other parameters |
+| `training.muon_groups` | `all`, `attention`, `mlp` | which hidden matrices Muon updates; the others go to AdamW |
+| `training.adamw_lr` | number or null | learning rate of the non-Muon parameters (null = same as `training.lr`) |
+| `training.stop_threshold` | number or null | stop early once the validation loss is at or below this value ... |
+| `training.steps_after_emergence`, `training.stop_multiple` | int, float | ... after this many more steps, or at this multiple of the step where it happened, whichever is later |
+
+"Adam" in the report is `adamw` with weight decay 0, which is the same update.
 
 ## What we changed relative to Zucchet et al.
 
-- `optim/factory.py`: optimizer factory with Muon + AdamW parameter groups and group-wise variants.
-- `optim/muon_ours.py`: **our own Muon** (to be completed by us; `tests/test_muon.py` checks it against `torch.optim.Muon`).
-- `experiments/single_location_linear_regression/train.py`: cumulative update norm, early stopping, CSV logging.
-- `sl_lr_learning.py`: uses the factory; writes `summary.json` for every run (not only with W&B).
-- `exp_utils/metrics_logger.py`, `scripts/run_grid.py`, `grids/*.yaml`, `analysis/plateau.py`, `scripts/setup_vast.sh`: new.
-- Removed an unused `aim` import; fixed `.gitignore` so the `models/` code directory is tracked.
+- `optim/factory.py`: builds the optimizer; Muon on the hidden matrices plus AdamW on the rest, and
+  the attention-only and MLP-only variants.
+- `experiments/single_location_linear_regression/train.py`: cumulative update norm, early stopping,
+  logging to CSV.
+- `sl_lr_learning.py`: uses the factory and writes `summary.json` for every run.
+- New: `exp_utils/metrics_logger.py`, `scripts/`, `grids/`, `analysis/`, `tests/`, `results/`.
+- Removed an unused `aim` import and fixed `.gitignore` so that the `models/` code folder is tracked.
 
-## Team
-
-Johannes E. Bastiansen, Leo Lie McGrath, Paul H. Morud, Levon (fill in).
+The model, the data generation and the training loop are otherwise the authors'.
