@@ -1,0 +1,42 @@
+# Experiment 2: scaling-law grid. 2 optimizers x 4 d x 4 T x 3 seeds = 96 runs.
+# FILL IN training.lr for each optimizer from the lr sweep before running
+# (analysis/plateau.py out/lr_sweep --best-lr). Training stops at 2x the emergence step
+# (so loss curves show the drop), with a hard cap of 50k steps.
+name: main_tuned
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 4096
+  dataset.test_data_size: 2048
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 256
+  training.batch_size: 32
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 50
+  training.iters: 50000
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.stop_threshold: 0.1
+  training.stop_multiple: 2.0
+  training.steps_after_emergence: 500
+  run.det_run: false
+  run.wandb_writer: false
+grids:
+  - training.opt: [adamw]
+    training.lr: [3e-4]        # <-- replace with the tuned AdamW lr
+    dataset.dimension: [16, 32, 64, 128]
+    dataset.sequence_length: [32, 64, 128, 256]
+    run.random_seed: [0, 1, 2]
+  - training.opt: [muon]
+    training.lr: [1e-3]        # <-- replace with the tuned Muon lr
+    dataset.dimension: [16, 32, 64, 128]
+    dataset.sequence_length: [32, 64, 128, 256]
+    run.random_seed: [0, 1, 2]
