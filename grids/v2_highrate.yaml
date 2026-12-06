@@ -1,0 +1,38 @@
+# Second round, check of a first-round sweep result: at (64, 128) Muon was slower at 3e-3
+# than at 1e-2, with two seeds. Here: 5 seeds, and each rate once with the other parameters
+# at the same rate as Muon (adamw_lr null, as in the first round) and once at Adam 3e-4.
+# Written by scripts/make_grids_v2.py; do not edit by hand.
+name: v2_highrate
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 4096
+  dataset.test_data_size: 2048
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 256
+  model.pos_enc: sin_cos
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 50
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.stop_threshold: 0.1
+  training.steps_after_emergence: 500
+  run.det_run: false
+  run.wandb_writer: false
+  training.batch_size: 32
+grids:
+  - training.opt: [muon]
+    training.lr: [0.001, 0.003, 0.01, 0.03]
+    training.adamw_lr: [null, 0.0003]
+    dataset.dimension: [64]
+    dataset.sequence_length: [128]
+    training.iters: [50000]
+    run.random_seed: [0, 1, 2, 3, 4]

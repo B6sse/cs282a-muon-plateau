@@ -26,6 +26,23 @@ def log_model_param_norms(model, wandb_writer, iter):
         wandb_writer.log(metrics, step=iter)
 
 
+def relevant_token_mask(X_batch, loader, config):
+    """[batch, seq_len] mask that is 1 at the task-relevant position(s), or None if unknown.
+
+    With show_relevant_token the last input feature flags the relevant token. Otherwise the
+    positions are known only when they are fixed (burst_indices of the task).
+    """
+    if config is None:
+        return None
+    if config.dataset.get("show_relevant_token", False):
+        return (X_batch[:, :, -1] == 1.0).to(X_batch.dtype)
+    if not config.dataset.get("random_relevant_token_positions", False):
+        mask = torch.zeros(X_batch.shape[:2], device=X_batch.device, dtype=X_batch.dtype)
+        mask[:, list(loader.task.burst_indices)] = 1.0
+        return mask
+    return None
+
+
 def evaluate_model(
     model,
     loader,
@@ -37,6 +54,7 @@ def evaluate_model(
     config=None,
     plot_interval=200000,
     prefix="Primary",
+    return_attention_stats=False,
 ):
     """
     Evaluates the model on the test set for the Single Location Linear Regression task.
@@ -67,6 +85,10 @@ def evaluate_model(
     )
 
     test_batch_size = 512  # Use a reasonable batch size for evaluation
+    # Muon project: attention that the last position (where the prediction is read out) puts on
+    # the relevant token, summed over the test set, one row per layer and one column per head.
+    rel_att_sum = None
+    rel_att_count = 0
 
     X_test, Y_test = loader.X_test, loader.Y_test
 
@@ -87,6 +109,18 @@ def evaluate_model(
             # Calculate loss for the batch
             loss = loss_function(predicted_Y, Y_batch).sum(axis=-1).mean()
             test_loss += loss.item()
+
+            if return_attention_stats and attention_weights_list:
+                rel_mask = relevant_token_mask(X_batch, loader, config)
+                if rel_mask is not None:
+                    batch_sum = torch.stack(
+                        [
+                            torch.stack([(head[:, -1, :] * rel_mask).sum() for head in heads])
+                            for heads in attention_weights_list
+                        ]
+                    )  # [n_layers, n_heads]
+                    rel_att_sum = batch_sum if rel_att_sum is None else rel_att_sum + batch_sum
+                    rel_att_count += X_batch.size(0)
 
             # --- Calculate Aggregated Attention to Relevant Tokens Per Layer ---
             if log_attention and attention_weights_list:
@@ -216,5 +250,15 @@ def evaluate_model(
                     f"Eval Attention/Layer_{layer_idx}_Relevant_Token_Attention ({prefix})"
                 ] = avg_attn
         wandb_writer.log(log_payload, step=iter)
+
+    if return_attention_stats:
+        stats = {}
+        if rel_att_sum is not None and rel_att_count > 0:
+            per_head = (rel_att_sum / rel_att_count).cpu()  # mean over test sequences
+            for layer_idx in range(per_head.size(0)):
+                stats[f"attn_rel_L{layer_idx}_mean"] = per_head[layer_idx].mean().item()
+                stats[f"attn_rel_L{layer_idx}_max"] = per_head[layer_idx].max().item()
+            stats["attn_rel_max"] = per_head.max().item()  # most focused head in the network
+        return avg_test_loss, stats
 
     return avg_test_loss

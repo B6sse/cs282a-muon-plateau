@@ -6,6 +6,47 @@ from exp_utils import utils
 import torch.nn.functional as F  # Need loss function like MSE
 import wandb
 import collections  # Added for defaultdict
+from optim.factory import PARAM_GROUPS, param_group_of
+
+
+def gradient_noise(model, loader, loss_function, batch_size, params, group_of, max_batches=16):
+    """Signal and noise of the mini-batch gradient, measured on disjoint batches of the test set.
+
+    With gradients g_1..g_k of k batches (all parameters of one group flattened into one vector):
+      gnoise_<group>  = sum_i ||g_i - mean||^2 / (k - 1)   variance of one batch gradient
+      gsignal_<group> = ||mean||^2 - gnoise / k            unbiased estimate of ||E g||^2
+                                                           (can come out slightly negative)
+    The test set is fixed, so this draws no random numbers and leaves the training data stream
+    unchanged. It does not touch the optimizer state either.
+    """
+    X, Y = loader.X_test, loader.Y_test
+    k = min(int(max_batches), X.size(0) // batch_size)
+    if k < 2:
+        return {}
+    was_training = model.training
+    model.train()
+    mean = [torch.zeros_like(p) for p in params]
+    sq_norm = {g: 0.0 for g in PARAM_GROUPS}
+    for i in range(k):
+        model.zero_grad(set_to_none=True)
+        sl = slice(i * batch_size, (i + 1) * batch_size)
+        loss = loss_function(model(X[sl])[:, -1, :], Y[sl]).sum(axis=-1).mean()
+        loss.backward()
+        for j, (p, g) in enumerate(zip(params, group_of)):
+            if p.grad is not None:
+                mean[j] += p.grad / k
+                sq_norm[g] += p.grad.double().pow(2).sum().item()
+    model.zero_grad(set_to_none=True)
+    model.train(was_training)
+    mean_sq = {g: 0.0 for g in PARAM_GROUPS}
+    for m, g in zip(mean, group_of):
+        mean_sq[g] += m.double().pow(2).sum().item()
+    out = {}
+    for g in PARAM_GROUPS:
+        noise = (sq_norm[g] - k * mean_sq[g]) / (k - 1)
+        out[f"gnoise_{g}"] = noise
+        out[f"gsignal_{g}"] = mean_sq[g] - noise / k
+    return out
 
 
 def train_model(
@@ -28,6 +69,8 @@ def train_model(
     stop_threshold=None,
     steps_after_emergence=0,
     stop_multiple=1.0,
+    grad_noise_every=None,
+    grad_noise_batches=16,
 ):
     """
     Trains the model for the Single Location Linear Regression task.
@@ -40,6 +83,18 @@ def train_model(
         gives "train for twice the plateau"). training.iters stays a hard cap.
       Every step also accumulates the cumulative update norm sum_t ||theta_{t+1} - theta_t||_F,
       which lets us measure plateau length in parameter movement instead of steps.
+
+    Additions for the second round of experiments (all logged at every evaluation):
+      update norm per parameter group (qk, vo, mlp, other; see optim/factory.py): the same sum,
+        taken over the parameters of one group only.
+      displacement: ||theta_t - theta_0||_F, in total and per group. The update norm is the
+        length of the path, the displacement is how far the weights ended up from the start.
+      attention on the relevant token: see evaluate.py.
+      grad_noise_every / grad_noise_batches: if set, every this many steps (a multiple of
+        eval_interval) measure signal and noise of the mini-batch gradient, see gradient_noise.
+      Timing within one row of metrics.csv: losses, attention and displacement are measured
+        just before the update of that step; the update norms already include it (as in the
+        first round). The values in summary.json all refer to the point before the update.
 
     Args:
         model: The model to train (expects input shape [batch, seq_len, dim]).
@@ -69,11 +124,24 @@ def train_model(
     train_loss_history = []
     eval_loss_history = {"ID": [], "OOD": []}  # Store eval loss for both ID and OOD
     eval_steps = []
-    cum_update_norm = 0.0  # sum over steps of ||delta theta||_F
     cum_update_norm_history = []
     emergence_step = None
     stop_at = None
-    params = [p for p in model.parameters() if p.requires_grad]
+    named_params = [(n, p) for n, p in model.named_parameters() if p.requires_grad]
+    params = [p for _, p in named_params]
+    group_of = [param_group_of(n, p) for n, p in named_params]  # qk / vo / mlp / other
+
+    # Running sums stay on the device (float64) and are read out only at evaluations.
+    def zero():
+        return torch.zeros((), dtype=torch.float64, device=params[0].device)
+
+    cum_update_norm_t = zero()  # sum over steps of ||delta theta||_F, all parameters
+    cum_group_t = {g: zero() for g in PARAM_GROUPS}  # the same, one parameter group at a time
+    theta0 = [p.detach().clone() for p in params]  # starting point, for the displacement
+    group_update_norm_history = {g: [] for g in PARAM_GROUPS}
+    displacement_history = {g: [] for g in ("total",) + PARAM_GROUPS}
+    attention_history = []
+    eval_extras = {}
 
     for _, (X_batch, Y_batch) in tqdm(
         enumerate(train_loader), total=remaining_iters, initial=iteration
@@ -86,7 +154,7 @@ def train_model(
         # Evaluation and logging
         if iteration % eval_interval == 0:
             # ID evaluation (training distribution)
-            eval_loss_ID = evaluate_model(
+            eval_loss_ID, attention_stats = evaluate_model(
                 model,
                 train_loader,
                 loss_function,
@@ -97,10 +165,38 @@ def train_model(
                 plot_interval=plot_interval,
                 prefix="ID",
                 config=config,
+                return_attention_stats=True,
             )
             eval_loss_history["ID"].append(eval_loss_ID)
             eval_steps.append(iteration)
-            cum_update_norm_history.append(cum_update_norm)
+            cum_update_norm_history.append(cum_update_norm_t.item())
+            attention_history.append(attention_stats)
+            eval_extras = dict(attention_stats)
+            with torch.no_grad():
+                disp_sq = {g: zero() for g in PARAM_GROUPS}
+                for p, p0, g in zip(params, theta0, group_of):
+                    disp_sq[g] += (p.detach() - p0).pow(2).sum().double()
+                displacement = {g: disp_sq[g].sqrt().item() for g in PARAM_GROUPS}
+                displacement["total"] = sum(disp_sq.values()).sqrt().item()
+            for g in PARAM_GROUPS:
+                group_update_norm_history[g].append(cum_group_t[g].item())
+            for g, v in displacement.items():
+                displacement_history[g].append(v)
+                eval_extras[f"displacement_{g}"] = v
+            if grad_noise_every and iteration % int(grad_noise_every) == 0:
+                eval_extras.update(
+                    gradient_noise(
+                        model,
+                        train_loader,
+                        loss_function,
+                        train_loader.batch_size,
+                        params,
+                        group_of,
+                        max_batches=grad_noise_batches,
+                    )
+                )
+            elif grad_noise_every:
+                eval_extras.update({f"{k}_{g}": "" for k in ("gnoise", "gsignal") for g in PARAM_GROUPS})
             if (
                 stop_threshold is not None
                 and emergence_step is None
@@ -147,10 +243,12 @@ def train_model(
             before = [p.detach().clone() for p in params]
         optimizer.step()
         with torch.no_grad():
-            sq = 0.0
-            for p, b in zip(params, before):
-                sq += (p.detach() - b).pow(2).sum().item()
-            cum_update_norm += sq ** 0.5
+            sq = {g: zero() for g in PARAM_GROUPS}
+            for p, b, g in zip(params, before, group_of):
+                sq[g] += (p.detach() - b).pow(2).sum().double()
+            cum_update_norm_t += sum(sq.values()).sqrt()
+            for g in PARAM_GROUPS:
+                cum_group_t[g] += sq[g].sqrt()
 
         # Log Adam gradient rescaling magnitude
         if (
@@ -195,18 +293,20 @@ def train_model(
             train_loss_history.append(current_train_loss)
             if wandb_writer is not None:
                 wandb_writer.log({"Train Loss/MSE": current_train_loss}, step=iteration)
-                wandb_writer.log({"cum_update_norm": cum_update_norm}, step=iteration)
+                wandb_writer.log({"cum_update_norm": cum_update_norm_t.item()}, step=iteration)
             if metrics_logger is not None:
-                metrics_logger.log(
-                    {
-                        "step": iteration,
-                        "train_loss": current_train_loss,
-                        "eval_loss_ID": eval_loss_history["ID"][-1],
-                        "eval_loss_OOD": eval_loss_history["OOD"][-1] if eval_loss_history["OOD"] else "",
-                        "cum_update_norm": cum_update_norm,
-                        "lr": optimizer.param_groups[0]["lr"],
-                    }
-                )
+                row = {
+                    "step": iteration,
+                    "train_loss": current_train_loss,
+                    "eval_loss_ID": eval_loss_history["ID"][-1],
+                    "eval_loss_OOD": eval_loss_history["OOD"][-1] if eval_loss_history["OOD"] else "",
+                    "cum_update_norm": cum_update_norm_t.item(),
+                    "lr": optimizer.param_groups[0]["lr"],
+                }
+                for g in PARAM_GROUPS:
+                    row[f"update_norm_{g}"] = cum_group_t[g].item()
+                row.update(eval_extras)  # attention, displacement, gradient noise
+                metrics_logger.log(row)
 
         # Save checkpoint
         if save_checkpoint and iteration % save_interval == 0 and iteration > 0:
@@ -233,7 +333,10 @@ def train_model(
         "eval_loss_history": eval_loss_history,
         "eval_steps": eval_steps,
         "cum_update_norm_history": cum_update_norm_history,
-        "cum_update_norm": cum_update_norm,
+        "cum_update_norm": cum_update_norm_t.item(),
+        "group_update_norm_history": group_update_norm_history,
+        "displacement_history": displacement_history,
+        "attention_history": attention_history,
         "emergence_step": emergence_step,
         "final_step": iteration,
     }

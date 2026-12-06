@@ -1,0 +1,44 @@
+# Tiny check of the options added for the second round (a few minutes on a laptop CPU):
+#   python scripts/run_grid.py grids/smoke_v2_cpu.yaml --gpus cpu --per-gpu 2
+# Exercises Muon on a subset of the hidden matrices with a separate rate for the other
+# parameters, a larger batch, and the gradient-noise measurement.
+name: smoke_v2_cpu
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 1024
+  dataset.test_data_size: 512
+  dataset.dimension: 8
+  dataset.sequence_length: 16
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 64
+  model.pos_enc: sin_cos
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 50
+  training.iters: 1500
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.stop_threshold: 0.1
+  training.stop_multiple: 1.5
+  training.steps_after_emergence: 100
+  training.grad_noise_every: 250
+  run.det_run: false
+  run.wandb_writer: false
+  run.random_seed: 0
+grids:
+  - training.opt: [adamw]
+    training.lr: [1e-3]
+    training.batch_size: [32, 128]
+  - training.opt: [muon]
+    training.lr: [3e-3]
+    training.adamw_lr: [1e-3]
+    training.muon_groups: [all, qk, vo+mlp]
+    training.batch_size: [32]

@@ -205,6 +205,8 @@ def main(config: DictConfig) -> None:
         stop_threshold=config.training.get("stop_threshold", None),
         steps_after_emergence=config.training.get("steps_after_emergence", 0),
         stop_multiple=config.training.get("stop_multiple", 1.0),
+        grad_noise_every=config.training.get("grad_noise_every", None),
+        grad_noise_batches=config.training.get("grad_noise_batches", 16),
     )
 
     # 10. Final save
@@ -229,11 +231,29 @@ def main(config: DictConfig) -> None:
     ev = loss_histories["eval_loss_history"]
     steps = loss_histories["eval_steps"]
     cum = loss_histories["cum_update_norm_history"]
-    thresholds = [0.6, 0.4, 0.2, 0.1]  # 0 prediction gives loss 1; Zucchet et al. use 0.4 (notebooks) / 0.1 (script)
+    group_cum = loss_histories["group_update_norm_history"]
+    displacement = loss_histories["displacement_history"]
+    attention = [a.get("attn_rel_max") for a in loss_histories["attention_history"]]
+    has_attention = len(attention) > 0 and all(a is not None for a in attention)
+    thresholds = [0.6, 0.4, 0.2, 0.1]  # the plateau sits at loss 0.5; the report uses 0.1 (20% of it), as Zucchet et al.
+
+    def value_at(step, series):
+        """A per-evaluation series, linearly interpolated at a (fractional) step."""
+        if step == float("inf") or len(steps) < 2:
+            return float("inf")
+        j = max(1, min(len(steps) - 1, next(k for k, st in enumerate(steps) if st >= step)))
+        frac = (step - steps[j - 1]) / max(1, steps[j] - steps[j - 1])
+        return series[j - 1] + frac * (series[j] - series[j - 1])
+
+    is_muon = str(config.training.opt).lower() == "muon"
     summary = {
         "opt": str(config.training.opt),
         "muon_groups": str(config.training.get("muon_groups", "all")),
         "lr": float(config.training.lr),
+        # learning rate of the parameters that Muon does not update (for Adam runs: the same lr)
+        "adamw_lr": float((is_muon and config.training.get("adamw_lr")) or config.training.lr),
+        "batch_size": int(config.training.batch_size),
+        "pos_enc": model_config_overrides["pos_enc"],  # this script always uses sin/cos encodings
         "wd": float(config.training.wd),
         "dimension": int(config.dataset.dimension),
         "sequence_length": int(config.dataset.sequence_length),
@@ -252,13 +272,23 @@ def main(config: DictConfig) -> None:
     for thr in thresholds:
         pl = plateau_length(steps, ev["ID"], thr)
         summary[f"plateau_steps@{thr}"] = pl
-        # cumulative update norm at the same point (interpolated on the eval grid)
-        if pl != float("inf") and len(steps) > 1:
-            j = max(1, min(len(steps) - 1, next(k for k, st in enumerate(steps) if st >= pl)))
-            frac = (pl - steps[j - 1]) / max(1, steps[j] - steps[j - 1])
-            summary[f"plateau_update_norm@{thr}"] = cum[j - 1] + frac * (cum[j] - cum[j - 1])
-        else:
-            summary[f"plateau_update_norm@{thr}"] = float("inf")
+        # everything below is the value at that same point, interpolated between evaluations:
+        # cumulative update norm (all parameters, then per parameter group) ...
+        summary[f"plateau_update_norm@{thr}"] = value_at(pl, cum)
+        for g, series in group_cum.items():
+            summary[f"plateau_update_norm_{g}@{thr}"] = value_at(pl, series)
+        # ... distance from the initial weights (total and per group) ...
+        for g, series in displacement.items():
+            summary[f"plateau_displacement_{g}@{thr}"] = value_at(pl, series)
+        # ... and attention of the most focused head on the relevant token.
+        if has_attention:
+            summary[f"plateau_attention@{thr}"] = value_at(pl, attention)
+    if has_attention:
+        summary["uniform_attention"] = 1.0 / int(config.dataset.sequence_length)
+        summary["final_attention"] = attention[-1]
+        # first step at which the most focused head puts at least half of its attention on the
+        # relevant token (same interpolation rule as the plateau length, on 1 - attention)
+        summary["attention_steps@0.5"] = plateau_length(steps, [1.0 - a for a in attention], 0.5)
     if metrics_logger is not None:
         metrics_logger.write_summary(summary)
         metrics_logger.close()

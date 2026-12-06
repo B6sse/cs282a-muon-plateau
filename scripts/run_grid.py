@@ -57,7 +57,8 @@ def job_key(overrides):
 
 
 def to_args(overrides):
-    return [f"{k}={v}" for k, v in overrides.items()]
+    # YAML null must reach Hydra as "null" (Python would print it as "None")
+    return [f"{k}={'null' if v is None else v}" for k, v in overrides.items()]
 
 
 def main():
@@ -92,6 +93,7 @@ def main():
     lock = threading.Lock()
     t0 = time.time()
     finished = [0]
+    failed = [0]
 
     def worker(gpu):
         env = dict(os.environ)
@@ -117,6 +119,8 @@ def main():
                 if rc == 0:
                     with open(done_file, "a") as f:
                         f.write(key + "\n")
+                else:
+                    failed[0] += 1
             q.task_done()
 
     threads = [threading.Thread(target=worker, args=(g,), daemon=True) for g, _ in slots]
@@ -126,6 +130,9 @@ def main():
     for t in threads:
         t.join()
     print(f"All done in {(time.time() - t0) / 60:.1f} min. Results in {out_root}/")
+    if failed[0]:
+        # non-zero exit so that scripts/run_v2.sh stops instead of selecting rates from partial data
+        sys.exit(f"{failed[0]} job(s) failed; see the logs above. Re-running the same command retries only those.")
 
 
 if __name__ == "__main__":

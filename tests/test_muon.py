@@ -11,7 +11,12 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from optim.factory import build_optimizer, split_param_groups  # noqa: E402
+from optim.factory import (  # noqa: E402
+    build_optimizer,
+    param_group_of,
+    parse_muon_groups,
+    split_param_groups,
+)
 
 
 def test_param_groups_split():
@@ -48,3 +53,42 @@ def test_factory_builds_combined_optimizer():
     assert all(moved), "every parameter should move after one step"
     sd = opt.state_dict()
     opt.load_state_dict(sd)
+
+
+def _layer_model():
+    model = torch.nn.Module()
+    model.layers = torch.nn.ModuleList([torch.nn.Module()])
+    for name, shape in [("W_Q", (8, 8)), ("W_K", (8, 8)), ("W_V", (8, 8)), ("W_out", (8, 8)),
+                        ("W_F1", (8, 16)), ("W_F2", (16, 8))]:
+        setattr(model.layers[0], name, torch.nn.Linear(*shape))
+    model.embedding = torch.nn.Linear(4, 8)
+    model.output_layer = torch.nn.Linear(8, 4, bias=False)
+    return model
+
+
+def test_every_parameter_has_one_group():
+    model = _layer_model()
+    groups = {name: param_group_of(name, p) for name, p in model.named_parameters()}
+    assert groups["layers.0.W_Q.weight"] == groups["layers.0.W_K.weight"] == "qk"
+    assert groups["layers.0.W_V.weight"] == groups["layers.0.W_out.weight"] == "vo"
+    assert groups["layers.0.W_F1.weight"] == groups["layers.0.W_F2.weight"] == "mlp"
+    # biases, the embedding and the output layer are never given to Muon
+    assert groups["layers.0.W_Q.bias"] == groups["embedding.weight"] == groups["output_layer.weight"] == "other"
+
+
+def test_muon_group_subsets():
+    assert parse_muon_groups("all") == {"qk", "vo", "mlp"}
+    assert parse_muon_groups("attention") == {"qk", "vo"}
+    assert parse_muon_groups("qk+mlp") == {"qk", "mlp"}
+    model = _layer_model()
+    for spec, expected in [("qk", {"W_Q", "W_K"}), ("vo", {"W_V", "W_out"}),
+                           ("vo+mlp", {"W_V", "W_out", "W_F1", "W_F2"})]:
+        muon_p, adamw_p, names = split_param_groups(model, spec)
+        assert {n.split(".")[2] for n in names} == expected, (spec, names)
+        assert len(muon_p) + len(adamw_p) == len(list(model.parameters()))
+    try:
+        parse_muon_groups("qk+typo")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("an unknown group name should be rejected")

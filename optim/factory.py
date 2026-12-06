@@ -4,10 +4,15 @@ Supported ``training.opt`` values:
   adam, sgd, adamw   -- as in the original code base (one group, all parameters)
   muon               -- torch.optim.Muon on hidden weight matrices, AdamW on the rest
 
-``training.muon_groups`` selects which hidden matrices Muon handles:
-  all        -- attention (W_Q, W_K, W_V, W_out) and MLP (W_F1, W_F2) weights   [default]
-  attention  -- only attention weights; MLP weights go to AdamW
-  mlp        -- only MLP weights; attention weights go to AdamW
+``training.muon_groups`` selects which hidden matrices Muon handles. The hidden matrices are
+split into three groups:
+  qk   -- query/key weights (W_Q, W_K)
+  vo   -- value/output weights (W_V, W_out)
+  mlp  -- MLP weights (W_F1, W_F2)
+and the option is one of them, several joined by "+" (for example qk+mlp), or a short name:
+  all        -- qk+vo+mlp   [default]
+  attention  -- qk+vo
+Hidden matrices outside the chosen groups go to AdamW.
 
 Embeddings, biases, norms and the output layer are always trained with AdamW, as in
 Jordan et al. (2024). ``training.lr`` is the Muon learning rate; the AdamW learning rate
@@ -16,8 +21,12 @@ for the remaining parameters is ``training.adamw_lr`` (defaults to ``training.lr
 import torch
 from torch.optim import Adam, SGD, AdamW
 
-ATTENTION_KEYS = ("W_Q", "W_K", "W_V", "W_out", "W_A", "Wq", "Wk", "Wv", "Wout")
+QK_KEYS = ("W_Q", "W_K", "W_A", "Wq", "Wk")
+VO_KEYS = ("W_V", "W_out", "Wv", "Wout")
+ATTENTION_KEYS = QK_KEYS + VO_KEYS
 MLP_KEYS = ("W_F1", "W_F2")
+HIDDEN_GROUPS = ("qk", "vo", "mlp")
+PARAM_GROUPS = HIDDEN_GROUPS + ("other",)  # every parameter belongs to exactly one of these
 
 
 def classify_param(name, param):
@@ -32,16 +41,40 @@ def classify_param(name, param):
     return "other"
 
 
+def param_group_of(name, param):
+    """Return 'qk', 'vo', 'mlp' or 'other' for a named parameter (finer than classify_param)."""
+    kind = classify_param(name, param)
+    if kind != "attention":
+        return kind
+    return "qk" if name.split(".")[2] in QK_KEYS else "vo"
+
+
+def parse_muon_groups(spec):
+    """Turn the muon_groups option into a set of hidden groups, e.g. 'qk+mlp' -> {'qk', 'mlp'}."""
+    spec = str(spec).strip().lower()
+    if spec == "all":
+        return set(HIDDEN_GROUPS)
+    groups = set()
+    for part in spec.split("+"):
+        if part == "attention":
+            groups.update(("qk", "vo"))
+        elif part in HIDDEN_GROUPS:
+            groups.add(part)
+        else:
+            raise ValueError(
+                f"muon_groups must be all, attention, or a '+'-joined list of {HIDDEN_GROUPS}; got '{spec}'"
+            )
+    return groups
+
+
 def split_param_groups(model, muon_groups="all"):
     """Split parameters into those Muon updates and those AdamW updates."""
-    if muon_groups not in ("all", "attention", "mlp"):
-        raise ValueError(f"muon_groups must be all, attention or mlp, got {muon_groups}")
+    chosen = parse_muon_groups(muon_groups)
     muon_params, adamw_params, muon_names = [], [], []
     for name, p in model.named_parameters():
         if not p.requires_grad:
             continue
-        kind = classify_param(name, p)
-        use_muon = kind != "other" and (muon_groups == "all" or kind == muon_groups)
+        use_muon = param_group_of(name, p) in chosen
         (muon_params if use_muon else adamw_params).append(p)
         if use_muon:
             muon_names.append(name)

@@ -32,7 +32,7 @@ assert hasattr(torch.optim, "Muon"), "torch.optim.Muon missing: need PyTorch >= 
 for i in range(torch.cuda.device_count()):
     print(" ", i, torch.cuda.get_device_name(i))
 EOF
-python3 -m pytest tests/test_muon.py -q -k "param_groups or factory" 2>&1 | tail -2
+python3 -m pytest tests -q 2>&1 | tail -2
 
 echo
 echo "Next:  python scripts/run_grid.py grids/timing.yaml --gpus 0   # 2 x 1000 steps, prints sec/step in the logs"

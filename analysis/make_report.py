@@ -41,7 +41,7 @@ TS = [32, 64, 128, 256]
 
 # (key, grid folder, optimizer, learning rate, label, colour, line style, marker)
 SERIES = [
-    ("A1", "main_grid", "adamw", 1e-4, r"Adam, $\eta=10^{-4}$ (setting of [1])", "#86b6ef", (0, (4, 2)), "o"),
+    ("A1", "main_grid", "adamw", 1e-4, r"Adam, $\eta=10^{-4}$ (as in Zucchet et al.)", "#86b6ef", (0, (4, 2)), "o"),
     ("A3", "main_tuned", "adamw", 3e-4, r"Adam, $\eta=3\cdot10^{-4}$", "#1c5cab", "-", "o"),
     ("M1", "main_tuned", "muon", 1e-3, r"Muon, $\eta=10^{-3}$", "#d95926", "-", "s"),
     ("M3", "main_grid", "muon", 3e-3, r"Muon, $\eta=3\cdot10^{-3}$", "#f0a37f", (0, (4, 2)), "s"),

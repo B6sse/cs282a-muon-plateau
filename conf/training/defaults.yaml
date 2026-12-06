@@ -12,7 +12,7 @@ test_data_size: 1e4
 train_data_size: null 
 loss: 'ce_softmax'
 # --- additions for the Muon project ---
-muon_groups: all        # all | attention | mlp  (which hidden matrices Muon updates)
+muon_groups: all        # which hidden matrices Muon updates: all | attention | qk | vo | mlp, or several joined by + (qk+mlp)
 adamw_lr: null          # lr for the non-Muon parameters; null = same as lr
 muon_momentum: 0.95
 muon_ns_steps: 5
@@ -20,3 +20,5 @@ stop_threshold: null    # if set: stop early once ID eval loss <= threshold (eme
 steps_after_emergence: 0  # ... after training this many more steps (so curves show the drop)
 stop_multiple: 1.0      # ... or until stop_multiple x emergence step, whichever is later (2 = 'twice the plateau')
 csv_log: true           # write metrics.csv + summary.json in the run directory
+grad_noise_every: null  # if set: every this many steps (a multiple of eval_interval) measure gradient signal and noise
+grad_noise_batches: 16  # number of test-set batches used for that measurement
