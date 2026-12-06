@@ -13,7 +13,7 @@ train_data_size: null
 loss: 'ce_softmax'
 # --- additions for the Muon project ---
 muon_groups: all        # which hidden matrices Muon updates: all | attention | qk | vo | mlp, or several joined by + (qk+mlp)
-adamw_lr: null          # lr for the non-Muon parameters; null = same as lr
+adamw_lr: null          # lr for the parameters outside the hidden matrices (opt = muon or adamw_split); null = same as lr
 muon_momentum: 0.95
 muon_ns_steps: 5
 stop_threshold: null    # if set: stop early once ID eval loss <= threshold (emergence reached) ...

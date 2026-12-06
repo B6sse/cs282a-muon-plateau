@@ -24,6 +24,20 @@ all of them):
   python scripts/make_grids_v2.py highrate
       -> grids/v2_highrate.yaml       Muon at high rates, with and without a separate Adam rate
 
+Third arm, added after the first selection results (scripts/run_v2.sh split). A Muon run has
+two learning rates, one for the hidden matrices and one for the other parameters, while a
+plain Adam run has a single rate for everything. "Adam with two rates" (training.opt =
+adamw_split) removes that difference: Adam on the hidden matrices at its own rate, and the
+other parameters at the same rate as in the Muon runs.
+
+  python scripts/make_grids_v2.py select --opt adamw_split      (+ select_lr.py and --extend)
+      -> grids/v2_select_split.yaml   rate of the hidden matrices: starts from Adam's selected
+                                      rate, which is the plain Adam run, and the next rate up;
+                                      rates are added until the best has a slower neighbour on
+                                      both sides. Cap: SPLIT_CAP_FACTOR x Adam's plateau.
+  python scripts/make_grids_v2.py final_split
+      -> grids/v2_final_split.yaml    Adam with two rates at the selected rates, 5 new seeds
+
 Which rates are tried. For every size the selection starts from the rate of the fastest
 finished first-round setting of that optimizer (results/) and its two neighbours, a factor of
 about 3 below and above. If the best of the three is the lowest or the highest, the next rate
@@ -54,6 +68,8 @@ FULL_CAP = 200000
 CAP_FACTOR = 3
 MIN_CAP = 3000
 NO_REFERENCE_CAP = 100000
+SPLIT_CAP_FACTOR = 2  # the reference here is Adam on the same seeds and code, so a tighter cap is safe
+SELECT_NAMES = {"adamw": "v2_select_adam", "muon": "v2_select_muon", "adamw_split": "v2_select_split"}
 CONTROL_SIZES = [(32, 64), (64, 128)]
 MUON_SUBSETS = ["qk", "vo", "mlp", "qk+vo", "qk+mlp", "vo+mlp", "all"]
 SELECTED_FILE = "grids/v2_selected.json"
@@ -172,7 +188,7 @@ def report(path, subgrids):
         cap = max(sub["training.iters"])
         opt, T = sub["training.opt"][0], sub["dataset.sequence_length"][0]
         batch = max(sub.get("training.batch_size", [32]))
-        sec = SEC_PER_STEP[opt][T] * max(1.0, batch / 64)  # rough for the large batches
+        sec = SEC_PER_STEP.get(opt, SEC_PER_STEP["adamw"])[T] * max(1.0, batch / 64)  # rough for the large batches
         runs += n
         cap_hours += n * cap * sec / 3600
         if "_expected_steps" in sub:
@@ -187,7 +203,7 @@ def report(path, subgrids):
 
 def selection_subgrid(opt, d, T, rates, cap, adam_rate, expected_steps=None):
     sub = {"training.opt": [opt], "training.lr": rates}
-    if opt == "muon":
+    if opt != "adamw":  # two-rate setups: the other parameters use Adam's selected rate
         sub["training.adamw_lr"] = [adam_rate]
     sub.update(cell(d, T))
     sub["training.iters"] = [cap]
@@ -213,7 +229,7 @@ def make_select(opt, results_root, selected_path):
             rates = [r for r in (next_rate(centre, False), centre, next_rate(centre, True)) if r is not None]
             adam_rate = selected["adamw"][f"{d},{T}"]["lr"] if opt == "muon" else None
             subgrids.append(selection_subgrid(opt, d, T, rates, cap, adam_rate, expected))
-    name = "v2_select_adam" if opt == "adamw" else "v2_select_muon"
+    name = SELECT_NAMES[opt]
     header = [
         f"Second round, learning-rate selection for {'Adam' if opt == 'adamw' else 'Muon'}: at every task size the",
         f"fastest first-round rate and its two neighbours, {len(SELECT_SEEDS)} selection seeds.",
@@ -228,8 +244,8 @@ def make_select(opt, results_root, selected_path):
 
 def make_select_extension(opt, selected_path):
     """For sizes whose selected rate is the lowest or highest tried: one more rate beyond it."""
-    selected = load_selected(selected_path, ["adamw"] if opt == "adamw" else ["adamw", "muon"])
-    name = "v2_select_adam" if opt == "adamw" else "v2_select_muon"
+    selected = load_selected(selected_path, ["adamw"] if opt == "adamw" else ["adamw", opt])
+    name = SELECT_NAMES[opt]
     path = f"grids/{name}_ext.yaml"
     subgrids = []
     for d in D_VALUES:
@@ -240,7 +256,7 @@ def make_select_extension(opt, selected_path):
             new = next_rate(entry["lr"], up=entry["status"] == "edge-high")
             if new is None:
                 continue
-            adam_rate = selected["adamw"][f"{d},{T}"]["lr"] if opt == "muon" else None
+            adam_rate = selected["adamw"][f"{d},{T}"]["lr"] if opt != "adamw" else None
             subgrids.append(selection_subgrid(opt, d, T, [new], entry["cap"], adam_rate))
     if not subgrids:
         if os.path.exists(path):
@@ -253,6 +269,53 @@ def make_select_extension(opt, selected_path):
         "Same name as the base grid, so the runs land in the same output folder.",
     ]
     write_grid(path, name, header, dict(FIXED, **{"training.batch_size": 32}), subgrids)
+
+
+def make_select_split(selected_path):
+    """Adam with two rates: select the rate of the hidden matrices at every size."""
+    selected = load_selected(selected_path, ["adamw"])
+    subgrids = []
+    for d in D_VALUES:
+        for T in T_VALUES:
+            adam = selected["adamw"][f"{d},{T}"]
+            reference = adam["mean_plateau"]
+            if math.isfinite(reference):
+                cap = int(min(FULL_CAP, max(MIN_CAP, 100 * math.ceil(SPLIT_CAP_FACTOR * reference / 100))))
+            else:
+                cap = FULL_CAP
+            rates = [r for r in (adam["lr"], next_rate(adam["lr"], True)) if r is not None]
+            subgrids.append(selection_subgrid("adamw_split", d, T, rates, cap, adam["lr"]))
+    header = [
+        "Second round, third arm: Adam with two learning rates (training.opt = adamw_split).",
+        "training.lr is the rate of the hidden matrices, training.adamw_lr the rate of all other",
+        "parameters, fixed to the rate selected for plain Adam at that size, as in the Muon runs.",
+        "Starts from Adam's selected rate (both rates equal: this is the plain Adam run) and the",
+        f"next rate up, {len(SELECT_SEEDS)} selection seeds. training.iters is {SPLIT_CAP_FACTOR} x the plateau of plain Adam",
+        "at that size in its selection runs.",
+    ]
+    name = SELECT_NAMES["adamw_split"]
+    write_grid(f"grids/{name}.yaml", name, header, dict(FIXED, **{"training.batch_size": 32}), subgrids)
+
+
+def make_final_split(selected_path):
+    selected = load_selected(selected_path, ["adamw", "adamw_split"])
+    fixed = dict(FIXED, **{"training.batch_size": 32, "training.stop_multiple": 2.0})
+    subgrids = []
+    for d in D_VALUES:
+        for T in T_VALUES:
+            adam, split = selected["adamw"][f"{d},{T}"], selected["adamw_split"][f"{d},{T}"]
+            expected = 2 * split["mean_plateau"] + 500 if math.isfinite(split["mean_plateau"]) else FULL_CAP
+            subgrids.append({"training.opt": ["adamw_split"], "training.lr": [split["lr"]],
+                             "training.adamw_lr": [adam["lr"]], **cell(d, T),
+                             "training.iters": [FULL_CAP], "run.random_seed": REPORT_SEEDS,
+                             "_expected_steps": expected})
+    header = [
+        "Second round, third arm of the main comparison: Adam with two learning rates at the rates",
+        f"selected for each task size (grids/v2_selected.json), the same {len(REPORT_SEEDS)} seeds and stopping rule as",
+        "grids/v2_final.yaml. It differs from the Muon runs there only in the update rule (and the",
+        "selected rate) of the 12 hidden matrices.",
+    ]
+    write_grid("grids/v2_final_split.yaml", "v2_final_split", header, fixed, subgrids)
 
 
 def make_final(selected_path):
@@ -344,8 +407,8 @@ def make_highrate():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["select", "final", "controls", "batch", "highrate"])
-    ap.add_argument("--opt", choices=["adamw", "muon"], help="for 'select'")
+    ap.add_argument("what", choices=["select", "final", "final_split", "controls", "batch", "highrate"])
+    ap.add_argument("--opt", choices=["adamw", "muon", "adamw_split"], help="for 'select'")
     ap.add_argument("--results", default="results", help="first-round runs, used to place the rate windows and caps")
     ap.add_argument("--selected", default=SELECTED_FILE)
     ap.add_argument("--extend", action="store_true",
@@ -353,13 +416,17 @@ def main():
     args = ap.parse_args()
     if args.what == "select":
         if not args.opt:
-            ap.error("select needs --opt adamw or --opt muon")
+            ap.error("select needs --opt adamw, muon or adamw_split")
         if args.extend:
             make_select_extension(args.opt, args.selected)
+        elif args.opt == "adamw_split":
+            make_select_split(args.selected)
         else:
             make_select(args.opt, args.results, args.selected)
     elif args.what == "final":
         make_final(args.selected)
+    elif args.what == "final_split":
+        make_final_split(args.selected)
     elif args.what == "controls":
         make_controls(args.selected)
     elif args.what == "batch":

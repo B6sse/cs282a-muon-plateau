@@ -4,6 +4,7 @@
 Usage:
     python analysis/select_lr.py out/v2_select_adam --opt adamw
     python analysis/select_lr.py out/v2_select_muon --opt muon
+    python analysis/select_lr.py out/v2_select_split --opt adamw_split
 
 The rule, fixed before the runs:
   1. A rate is eligible at a size if all its selection seeds reached loss 0.1 within the cap.
@@ -78,7 +79,7 @@ def choose(by_rate):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("root", help="folder with the selection runs, e.g. out/v2_select_adam")
-    ap.add_argument("--opt", required=True, choices=["adamw", "muon"])
+    ap.add_argument("--opt", required=True, choices=["adamw", "muon", "adamw_split"])
     ap.add_argument("--out", default="grids/v2_selected.json")
     args = ap.parse_args()
 
@@ -114,7 +115,7 @@ def main():
             "cap": cap,
             "rates": {f"{lr:g}": t["plateaus"] for lr, t in table.items()},
         }
-        if args.opt == "muon":
+        if args.opt != "adamw":
             result[f"{cell[0]},{cell[1]}"]["adamw_lr"] = adamw_lrs[0] if len(adamw_lrs) == 1 else adamw_lrs
     selected[args.opt] = result
     with open(args.out, "w") as f:

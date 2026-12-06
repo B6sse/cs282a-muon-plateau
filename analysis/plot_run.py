@@ -67,7 +67,9 @@ def main():
         if "attn_rel_L0_max" not in m.columns:
             raise SystemExit(f"{run}: no attention columns (run made with the first-round code?)")
         m = m[m.step > 0]  # the loss before the first update is far above the plateau
-        name = "Adam" if s["opt"] == "adamw" else "Muon" + ("" if s["muon_groups"] == "all" else f" on {s['muon_groups']}")
+        name = {"adamw": "Adam", "adamw_split": "Adam, two rates"}.get(s["opt"], "Muon")
+        if s["opt"] != "adamw" and s["muon_groups"] != "all":
+            name += f" on {s['muon_groups']}"
         plateau = s["plateau_steps@0.1"]
         ended = f"plateau ends at step {plateau:,.0f}" if plateau != float("inf") else "plateau did not end"
         label = f"{name}, lr {s['lr']:g}, d = {s['dimension']}, T = {s['sequence_length']}, seed {s['seed']}: {ended}"

@@ -245,13 +245,14 @@ def main(config: DictConfig) -> None:
         frac = (step - steps[j - 1]) / max(1, steps[j] - steps[j - 1])
         return series[j - 1] + frac * (series[j] - series[j - 1])
 
-    is_muon = str(config.training.opt).lower() == "muon"
+    two_rates = str(config.training.opt).lower() in ("muon", "adamw_split")
     summary = {
         "opt": str(config.training.opt),
         "muon_groups": str(config.training.get("muon_groups", "all")),
         "lr": float(config.training.lr),
-        # learning rate of the parameters that Muon does not update (for Adam runs: the same lr)
-        "adamw_lr": float((is_muon and config.training.get("adamw_lr")) or config.training.lr),
+        # learning rate of the parameters outside the hidden matrices (embedding, biases, output
+        # layer). Plain Adam runs have one rate for everything, so there it equals lr.
+        "adamw_lr": float((two_rates and config.training.get("adamw_lr")) or config.training.lr),
         "batch_size": int(config.training.batch_size),
         "pos_enc": model_config_overrides["pos_enc"],  # this script always uses sin/cos encodings
         "wd": float(config.training.wd),

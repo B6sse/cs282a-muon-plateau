@@ -3,6 +3,11 @@
 Supported ``training.opt`` values:
   adam, sgd, adamw   -- as in the original code base (one group, all parameters)
   muon               -- torch.optim.Muon on hidden weight matrices, AdamW on the rest
+  adamw_split        -- AdamW on everything, but with two learning rates: ``training.lr`` for
+                        the hidden weight matrices and ``training.adamw_lr`` for the rest.
+                        This is the Muon setup with the Muon update swapped for AdamW, so the
+                        two differ only in the update rule of the hidden matrices. With both
+                        rates equal it is the same as ``adamw``.
 
 ``training.muon_groups`` selects which hidden matrices Muon handles. The hidden matrices are
 split into three groups:
@@ -125,6 +130,19 @@ def build_optimizer(training_cfg, model):
         return SGD(model.parameters(), lr=lr, weight_decay=wd)
     if opt == "adamw":
         return AdamW(model.parameters(), lr=lr, weight_decay=wd)
+
+    if opt == "adamw_split":
+        groups = str(training_cfg.get("muon_groups", "all"))
+        other_lr = float(training_cfg.get("adamw_lr") or lr)
+        hidden_params, other_params, hidden_names = split_param_groups(model, groups)
+        print(f"[optim] AdamW, two rates: lr={lr} on {len(hidden_params)} hidden matrices ({groups}): {hidden_names}")
+        print(f"[optim] AdamW, two rates: lr={other_lr} on the {len(other_params)} remaining tensors")
+        # The hidden matrices are the first group, so logged "lr" is theirs, as for Muon.
+        return AdamW(
+            [{"params": hidden_params, "lr": lr}, {"params": other_params, "lr": other_lr}],
+            lr=lr,
+            weight_decay=wd,
+        )
 
     if opt == "muon":
         muon_groups = str(training_cfg.get("muon_groups", "all"))

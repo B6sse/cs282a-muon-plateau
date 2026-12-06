@@ -74,12 +74,19 @@ GPUS=0,1,2,3 PER_GPU=3 bash scripts/run_v2.sh
 | `controls` | `v2_controls` | Muon on every subset of query/key, value/output and MLP matrices, at (32, 64) and (64, 128) |
 | `batch` | `v2_batch` | batch size 32 / 128 / 512 at (64, 64) and (128, 128), with gradient signal and noise measured |
 | `highrate` | `v2_highrate` | Muon at 1e-3 to 3e-2 at (64, 128), 5 seeds |
+| `split` | `v2_select_split`, `v2_final_split` | third arm, run separately with `bash scripts/run_v2.sh split`: Adam with two learning rates, selected and reported like the other two |
 
 `scripts/make_grids_v2.py` writes the grid files (its docstring explains the rate windows and
 the step caps), `analysis/select_lr.py` applies the selection rule and stores the choice in
 `grids/v2_selected.json`. In all second-round Muon runs the parameters that Muon does not
 update use Adam at the rate selected for Adam at that size, so an Adam run and a Muon run
 differ only in how the 12 hidden matrices are trained.
+
+That still leaves Muon with two learning rates (hidden matrices, everything else) against one
+for Adam. The third arm, "Adam with two rates" (`training.opt=adamw_split`), closes this gap:
+Adam on the hidden matrices at its own selected rate, and the other parameters at the same rate
+as in the Muon runs. It differs from a Muon run only in the update rule of the hidden matrices.
+With both rates equal it is exactly plain Adam (checked in `tests/test_muon.py`).
 
 Every run now also logs, at each evaluation:
 
@@ -142,9 +149,9 @@ running, for example `python analysis/plateau.py out/lr_sweep --best-lr`.
 
 | Option | Values | Meaning |
 |---|---|---|
-| `training.opt` | `adamw`, `adam`, `sgd`, `muon` | `muon` = `torch.optim.Muon` on the hidden weight matrices and AdamW on all other parameters |
+| `training.opt` | `adamw`, `adam`, `sgd`, `muon`, `adamw_split` | `muon` = `torch.optim.Muon` on the hidden weight matrices and AdamW on all other parameters; `adamw_split` = AdamW on both, with `training.lr` for the hidden matrices and `training.adamw_lr` for the rest |
 | `training.muon_groups` | `all`, `attention`, `qk`, `vo`, `mlp`, or several joined by `+` (`qk+mlp`) | which hidden matrices Muon updates (query/key, value/output, MLP); the others go to AdamW |
-| `training.adamw_lr` | number or null | learning rate of the non-Muon parameters (null = same as `training.lr`) |
+| `training.adamw_lr` | number or null | learning rate of the parameters outside the hidden matrices, for `muon` and `adamw_split` (null = same as `training.lr`) |
 | `training.stop_threshold` | number or null | stop early once the validation loss is at or below this value ... |
 | `training.steps_after_emergence`, `training.stop_multiple` | int, float | ... after this many more steps, or at this multiple of the step where it happened, whichever is later |
 | `training.grad_noise_every` | int or null | every this many steps, measure signal and noise of the mini-batch gradient on the test set (off by default) |

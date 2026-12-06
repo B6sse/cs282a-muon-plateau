@@ -92,3 +92,33 @@ def test_muon_group_subsets():
         pass
     else:
         raise AssertionError("an unknown group name should be rejected")
+
+
+def test_adam_with_two_rates():
+    from omegaconf import OmegaConf
+
+    torch.manual_seed(0)
+    model = _layer_model()
+    cfg = OmegaConf.create({"opt": "adamw_split", "lr": 0.01, "adamw_lr": 0.001, "wd": 0.0, "muon_groups": "all"})
+    opt = build_optimizer(cfg, model)
+    assert isinstance(opt, torch.optim.AdamW) and [g["lr"] for g in opt.param_groups] == [0.01, 0.001]
+    hidden = {id(p) for p in opt.param_groups[0]["params"]}
+    assert hidden == {id(p) for n, p in model.named_parameters() if param_group_of(n, p) != "other"}
+    assert len(hidden) + len(opt.param_groups[1]["params"]) == len(list(model.parameters()))
+
+    # with both rates equal it must take exactly the same steps as plain AdamW
+    def three_steps(opt_name):
+        torch.manual_seed(1)
+        m = _layer_model()
+        o = build_optimizer(OmegaConf.create({"opt": opt_name, "lr": 0.01, "adamw_lr": 0.01, "wd": 0.0}), m)
+        x = torch.randn(5, 8)
+        for _ in range(3):
+            o.zero_grad()
+            h = m.layers[0].W_out(m.layers[0].W_V(m.layers[0].W_Q(x) + m.layers[0].W_K(x)))
+            loss = m.output_layer(m.layers[0].W_F2(m.layers[0].W_F1(h))).pow(2).mean() + m.embedding.weight.pow(2).mean()
+            loss.backward()
+            o.step()
+        return [p.detach().clone() for p in m.parameters()]
+
+    for a, b in zip(three_steps("adamw"), three_steps("adamw_split")):
+        assert torch.equal(a, b)

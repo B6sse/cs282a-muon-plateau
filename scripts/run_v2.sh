@@ -12,6 +12,9 @@
 #   controls  Muon on every subset of query/key, value/output and MLP matrices
 #   batch     batch size 32 / 128 / 512 at a short- and a long-plateau size
 #   highrate  Muon at high rates at (64, 128), 5 seeds
+#   split     third arm, not part of the default list: Adam with two learning rates (one for the
+#             hidden matrices, one for the rest, as Muon has). Selects the rate of the hidden
+#             matrices per task size, then runs 5 new seeds. Needs the results of 'select'.
 #
 # 'batch' and 'highrate' do not depend on the other stages, so they can run at the same time
 # on a second machine. Every stage can be restarted: finished runs are skipped.
@@ -21,14 +24,14 @@ set -euo pipefail
 GPUS=${GPUS:-0,1}
 PER_GPU=${PER_GPU:-3}
 STAGES=${*:-select final controls batch highrate}
-MAX_EXTENSIONS=3
+MAX_EXTENSIONS=${MAX_EXTENSIONS:-3}
 
 run() {
   echo "=== $(date '+%F %T')  $1"
   python scripts/run_grid.py "$1" --gpus "$GPUS" --per-gpu "$PER_GPU"
 }
 
-select_rates() {  # $1 = adamw | muon   $2 = adam | muon (name of the grid and output folder)
+select_rates() {  # $1 = adamw | muon | adamw_split   $2 = adam | muon | split (grid and output folder)
   python scripts/make_grids_v2.py select --opt "$1"
   run "grids/v2_select_$2.yaml"
   python analysis/select_lr.py "out/v2_select_$2" --opt "$1"
@@ -63,8 +66,13 @@ for stage in $STAGES; do
       python scripts/make_grids_v2.py highrate
       run grids/v2_highrate.yaml
       ;;
+    split)
+      select_rates adamw_split split
+      python scripts/make_grids_v2.py final_split
+      run grids/v2_final_split.yaml
+      ;;
     *)
-      echo "unknown stage '$stage' (use: select final controls batch highrate)" >&2
+      echo "unknown stage '$stage' (use: select final controls batch highrate split)" >&2
       exit 1
       ;;
   esac
