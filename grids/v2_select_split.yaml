@@ -1,0 +1,146 @@
+# Second round, third arm: Adam with two learning rates (training.opt = adamw_split).
+# training.lr is the rate of the hidden matrices, training.adamw_lr the rate of all other
+# parameters, fixed to the rate selected for plain Adam at that size, as in the Muon runs.
+# Starts from Adam's selected rate (both rates equal: this is the plain Adam run) and the
+# next rate up, 3 selection seeds. training.iters is 2 x the plateau of plain Adam
+# at that size in its selection runs.
+# Written by scripts/make_grids_v2.py; do not edit by hand.
+name: v2_select_split
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 4096
+  dataset.test_data_size: 2048
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 256
+  model.pos_enc: sin_cos
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 50
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.stop_threshold: 0.1
+  training.steps_after_emergence: 500
+  run.det_run: false
+  run.wandb_writer: false
+  training.batch_size: 32
+grids:
+  - training.opt: [adamw_split]
+    training.lr: [3e-05, 0.0001]
+    training.adamw_lr: [3e-05]
+    dataset.dimension: [128]
+    dataset.sequence_length: [256]
+    training.iters: [175500]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.0001, 0.0003]
+    training.adamw_lr: [0.0001]
+    dataset.dimension: [128]
+    dataset.sequence_length: [128]
+    training.iters: [41700]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.0001, 0.0003]
+    training.adamw_lr: [0.0001]
+    dataset.dimension: [64]
+    dataset.sequence_length: [256]
+    training.iters: [28700]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [128]
+    dataset.sequence_length: [64]
+    training.iters: [7800]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [64]
+    dataset.sequence_length: [128]
+    training.iters: [6100]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [32]
+    dataset.sequence_length: [256]
+    training.iters: [4800]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [128]
+    dataset.sequence_length: [32]
+    training.iters: [3600]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [16]
+    dataset.sequence_length: [32]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [16]
+    dataset.sequence_length: [64]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [16]
+    dataset.sequence_length: [128]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [16]
+    dataset.sequence_length: [256]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [32]
+    dataset.sequence_length: [32]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [32]
+    dataset.sequence_length: [64]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [32]
+    dataset.sequence_length: [128]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [64]
+    dataset.sequence_length: [32]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]
+  - training.opt: [adamw_split]
+    training.lr: [0.001, 0.003]
+    training.adamw_lr: [0.001]
+    dataset.dimension: [64]
+    dataset.sequence_length: [64]
+    training.iters: [3000]
+    run.random_seed: [100, 101, 102]

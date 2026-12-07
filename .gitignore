@@ -1,5 +1,6 @@
 # experiment outputs (NOT the models/ code directory)
 out/
+report_assets/
 outputs/
 multirun/
 out/**/models/

@@ -1,0 +1,852 @@
+grids/v2_select_adam.yaml: 144 runs, at most 23 run-hours if every run trained to its cap, about 20 run-hours expected. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 01:33:01  grids/v2_select_adam.yaml
+144 jobs in grid, 0 already done, 144 to run
+[1/144] ok gpu=0 f607ec583e68 (23.7 min elapsed) -> out/v2_select_adam/logs/f607ec583e68.log
+[2/144] ok gpu=1 c7570acf53a6 (27.3 min elapsed) -> out/v2_select_adam/logs/c7570acf53a6.log
+[3/144] ok gpu=1 4fd124b6c78e (28.0 min elapsed) -> out/v2_select_adam/logs/4fd124b6c78e.log
+[4/144] ok gpu=0 64dc2d75e4f7 (28.5 min elapsed) -> out/v2_select_adam/logs/64dc2d75e4f7.log
+[5/144] ok gpu=0 ca10112fb168 (53.9 min elapsed) -> out/v2_select_adam/logs/ca10112fb168.log
+[6/144] ok gpu=1 7b14e20cfc8a (55.6 min elapsed) -> out/v2_select_adam/logs/7b14e20cfc8a.log
+[7/144] ok gpu=1 6e9bf7573b52 (58.0 min elapsed) -> out/v2_select_adam/logs/6e9bf7573b52.log
+[8/144] ok gpu=0 22e7a94b9212 (58.7 min elapsed) -> out/v2_select_adam/logs/22e7a94b9212.log
+[9/144] ok gpu=1 2fbb7e94d1e8 (62.9 min elapsed) -> out/v2_select_adam/logs/2fbb7e94d1e8.log
+[10/144] ok gpu=1 938e5be10c43 (64.7 min elapsed) -> out/v2_select_adam/logs/938e5be10c43.log
+[11/144] ok gpu=1 b49627614b81 (66.2 min elapsed) -> out/v2_select_adam/logs/b49627614b81.log
+[12/144] ok gpu=0 f231295bfc7b (66.5 min elapsed) -> out/v2_select_adam/logs/f231295bfc7b.log
+[13/144] ok gpu=1 61ec48f20a50 (67.5 min elapsed) -> out/v2_select_adam/logs/61ec48f20a50.log
+[14/144] ok gpu=1 4e2f953e1a76 (69.8 min elapsed) -> out/v2_select_adam/logs/4e2f953e1a76.log
+[15/144] ok gpu=1 3b6fba7bf3d5 (75.2 min elapsed) -> out/v2_select_adam/logs/3b6fba7bf3d5.log
+[16/144] ok gpu=0 fe42ec464688 (75.9 min elapsed) -> out/v2_select_adam/logs/fe42ec464688.log
+[17/144] ok gpu=1 24924f6b8b8a (75.9 min elapsed) -> out/v2_select_adam/logs/24924f6b8b8a.log
+[18/144] ok gpu=0 8dcecb87f6d5 (81.9 min elapsed) -> out/v2_select_adam/logs/8dcecb87f6d5.log
+[19/144] ok gpu=1 c6583b49103c (85.5 min elapsed) -> out/v2_select_adam/logs/c6583b49103c.log
+[20/144] ok gpu=0 0710a2f5301f (86.0 min elapsed) -> out/v2_select_adam/logs/0710a2f5301f.log
+[21/144] ok gpu=0 f5526718fb52 (86.8 min elapsed) -> out/v2_select_adam/logs/f5526718fb52.log
+[22/144] ok gpu=1 34b8b723f9f9 (86.9 min elapsed) -> out/v2_select_adam/logs/34b8b723f9f9.log
+[23/144] ok gpu=1 5d77d85b3c41 (89.7 min elapsed) -> out/v2_select_adam/logs/5d77d85b3c41.log
+[24/144] ok gpu=0 2e375a6f214d (90.3 min elapsed) -> out/v2_select_adam/logs/2e375a6f214d.log
+[25/144] ok gpu=0 a371e4f78c1d (91.8 min elapsed) -> out/v2_select_adam/logs/a371e4f78c1d.log
+[26/144] ok gpu=0 b7527052c55e (93.3 min elapsed) -> out/v2_select_adam/logs/b7527052c55e.log
+[27/144] ok gpu=0 0f6f636c0adf (94.8 min elapsed) -> out/v2_select_adam/logs/0f6f636c0adf.log
+[28/144] ok gpu=0 a90e538e57f4 (95.6 min elapsed) -> out/v2_select_adam/logs/a90e538e57f4.log
+[29/144] ok gpu=0 9de33e15f3c1 (96.5 min elapsed) -> out/v2_select_adam/logs/9de33e15f3c1.log
+[30/144] ok gpu=0 dcf201f395bd (96.9 min elapsed) -> out/v2_select_adam/logs/dcf201f395bd.log
+[31/144] ok gpu=0 c1190cfbb5d4 (97.2 min elapsed) -> out/v2_select_adam/logs/c1190cfbb5d4.log
+[32/144] ok gpu=0 2fda54b49d2d (97.3 min elapsed) -> out/v2_select_adam/logs/2fda54b49d2d.log
+[33/144] ok gpu=0 1745808654e2 (97.7 min elapsed) -> out/v2_select_adam/logs/1745808654e2.log
+[34/144] ok gpu=0 d85184e5ca50 (97.7 min elapsed) -> out/v2_select_adam/logs/d85184e5ca50.log
+[35/144] ok gpu=0 904ccb1a816f (98.9 min elapsed) -> out/v2_select_adam/logs/904ccb1a816f.log
+[36/144] ok gpu=0 a8f978bc9b7f (99.0 min elapsed) -> out/v2_select_adam/logs/a8f978bc9b7f.log
+[37/144] ok gpu=1 f9c201e46b5d (99.5 min elapsed) -> out/v2_select_adam/logs/f9c201e46b5d.log
+[38/144] ok gpu=1 8bafdcf80277 (99.8 min elapsed) -> out/v2_select_adam/logs/8bafdcf80277.log
+[39/144] ok gpu=0 58fce24b0328 (99.8 min elapsed) -> out/v2_select_adam/logs/58fce24b0328.log
+[40/144] ok gpu=0 459fea88b77d (100.1 min elapsed) -> out/v2_select_adam/logs/459fea88b77d.log
+[41/144] ok gpu=1 4c80d6a4ea8b (100.2 min elapsed) -> out/v2_select_adam/logs/4c80d6a4ea8b.log
+[42/144] ok gpu=0 de4748c35071 (100.3 min elapsed) -> out/v2_select_adam/logs/de4748c35071.log
+[43/144] ok gpu=1 d9bdafe3d9db (100.5 min elapsed) -> out/v2_select_adam/logs/d9bdafe3d9db.log
+[44/144] ok gpu=0 bf2d44fd74a7 (100.6 min elapsed) -> out/v2_select_adam/logs/bf2d44fd74a7.log
+[45/144] ok gpu=1 2fff7db030c8 (100.7 min elapsed) -> out/v2_select_adam/logs/2fff7db030c8.log
+[46/144] ok gpu=0 e34c34d3d8b5 (101.0 min elapsed) -> out/v2_select_adam/logs/e34c34d3d8b5.log
+[47/144] ok gpu=1 aff2cfd74b46 (101.1 min elapsed) -> out/v2_select_adam/logs/aff2cfd74b46.log
+[48/144] ok gpu=1 c2776286e4a0 (101.1 min elapsed) -> out/v2_select_adam/logs/c2776286e4a0.log
+[49/144] ok gpu=0 6c1325715d49 (101.2 min elapsed) -> out/v2_select_adam/logs/6c1325715d49.log
+[50/144] ok gpu=0 58e761865f6b (101.3 min elapsed) -> out/v2_select_adam/logs/58e761865f6b.log
+[51/144] ok gpu=1 503799496115 (101.4 min elapsed) -> out/v2_select_adam/logs/503799496115.log
+[52/144] ok gpu=1 9ee82c306946 (101.4 min elapsed) -> out/v2_select_adam/logs/9ee82c306946.log
+[53/144] ok gpu=0 750e6951c616 (101.4 min elapsed) -> out/v2_select_adam/logs/750e6951c616.log
+[54/144] ok gpu=0 ee97338fb1d3 (101.6 min elapsed) -> out/v2_select_adam/logs/ee97338fb1d3.log
+[55/144] ok gpu=0 66c345835fae (102.7 min elapsed) -> out/v2_select_adam/logs/66c345835fae.log
+[56/144] ok gpu=1 770c2570e8be (103.2 min elapsed) -> out/v2_select_adam/logs/770c2570e8be.log
+[57/144] ok gpu=1 8ddfcce29a3b (103.3 min elapsed) -> out/v2_select_adam/logs/8ddfcce29a3b.log
+[58/144] ok gpu=0 68186a597a13 (103.3 min elapsed) -> out/v2_select_adam/logs/68186a597a13.log
+[59/144] ok gpu=0 ef1190158048 (103.7 min elapsed) -> out/v2_select_adam/logs/ef1190158048.log
+[60/144] ok gpu=0 363c0ab71ff5 (104.0 min elapsed) -> out/v2_select_adam/logs/363c0ab71ff5.log
+[61/144] ok gpu=1 523a1bf66847 (104.2 min elapsed) -> out/v2_select_adam/logs/523a1bf66847.log
+[62/144] ok gpu=1 290bd1c01e3b (104.3 min elapsed) -> out/v2_select_adam/logs/290bd1c01e3b.log
+[63/144] ok gpu=0 142c89c9849f (104.5 min elapsed) -> out/v2_select_adam/logs/142c89c9849f.log
+[64/144] ok gpu=0 ef5deeaf1cfc (104.6 min elapsed) -> out/v2_select_adam/logs/ef5deeaf1cfc.log
+[65/144] ok gpu=1 3f4fffccd36a (104.7 min elapsed) -> out/v2_select_adam/logs/3f4fffccd36a.log
+[66/144] ok gpu=0 345a36da56d1 (104.8 min elapsed) -> out/v2_select_adam/logs/345a36da56d1.log
+[67/144] ok gpu=1 8ddc41590ad7 (104.8 min elapsed) -> out/v2_select_adam/logs/8ddc41590ad7.log
+[68/144] ok gpu=0 8efd8ae6cfa7 (104.9 min elapsed) -> out/v2_select_adam/logs/8efd8ae6cfa7.log
+[69/144] ok gpu=1 6098dafa773f (105.0 min elapsed) -> out/v2_select_adam/logs/6098dafa773f.log
+[70/144] ok gpu=0 8b18cc789984 (105.0 min elapsed) -> out/v2_select_adam/logs/8b18cc789984.log
+[71/144] ok gpu=1 af4f0043a73e (105.1 min elapsed) -> out/v2_select_adam/logs/af4f0043a73e.log
+[72/144] ok gpu=0 086480e08fe3 (105.1 min elapsed) -> out/v2_select_adam/logs/086480e08fe3.log
+[73/144] ok gpu=0 f44d0d8be500 (105.5 min elapsed) -> out/v2_select_adam/logs/f44d0d8be500.log
+[74/144] ok gpu=0 923bbf2a43d8 (105.5 min elapsed) -> out/v2_select_adam/logs/923bbf2a43d8.log
+[75/144] ok gpu=1 993f1e9cac03 (105.6 min elapsed) -> out/v2_select_adam/logs/993f1e9cac03.log
+[76/144] ok gpu=1 a0e359b03b8f (105.6 min elapsed) -> out/v2_select_adam/logs/a0e359b03b8f.log
+[77/144] ok gpu=0 0b3a553f8048 (105.8 min elapsed) -> out/v2_select_adam/logs/0b3a553f8048.log
+[78/144] ok gpu=0 142481924374 (105.8 min elapsed) -> out/v2_select_adam/logs/142481924374.log
+[79/144] ok gpu=1 8e941d7eb05f (105.8 min elapsed) -> out/v2_select_adam/logs/8e941d7eb05f.log
+[80/144] ok gpu=1 6b8d11c7104a (105.9 min elapsed) -> out/v2_select_adam/logs/6b8d11c7104a.log
+[81/144] ok gpu=0 468c0aa90a75 (106.1 min elapsed) -> out/v2_select_adam/logs/468c0aa90a75.log
+[82/144] ok gpu=0 c05235fd9c79 (106.7 min elapsed) -> out/v2_select_adam/logs/c05235fd9c79.log
+[83/144] ok gpu=0 93b8bc1f5161 (106.7 min elapsed) -> out/v2_select_adam/logs/93b8bc1f5161.log
+[84/144] ok gpu=1 97993a3f1960 (106.7 min elapsed) -> out/v2_select_adam/logs/97993a3f1960.log
+[85/144] ok gpu=1 5582b258dd1c (106.8 min elapsed) -> out/v2_select_adam/logs/5582b258dd1c.log
+[86/144] ok gpu=1 b86cab877997 (107.2 min elapsed) -> out/v2_select_adam/logs/b86cab877997.log
+[87/144] ok gpu=1 07f1fb2a382d (107.2 min elapsed) -> out/v2_select_adam/logs/07f1fb2a382d.log
+[88/144] ok gpu=0 b1312a4c9071 (107.2 min elapsed) -> out/v2_select_adam/logs/b1312a4c9071.log
+[89/144] ok gpu=0 2d7aad549d50 (107.2 min elapsed) -> out/v2_select_adam/logs/2d7aad549d50.log
+[90/144] ok gpu=0 1439722d41fa (107.5 min elapsed) -> out/v2_select_adam/logs/1439722d41fa.log
+[91/144] ok gpu=0 3925727ee6c0 (107.5 min elapsed) -> out/v2_select_adam/logs/3925727ee6c0.log
+[92/144] ok gpu=1 6921fe1099ef (107.5 min elapsed) -> out/v2_select_adam/logs/6921fe1099ef.log
+[93/144] ok gpu=1 c78071c01f95 (107.6 min elapsed) -> out/v2_select_adam/logs/c78071c01f95.log
+[94/144] ok gpu=0 9513f0748022 (107.7 min elapsed) -> out/v2_select_adam/logs/9513f0748022.log
+[95/144] ok gpu=0 db57af739e2e (107.7 min elapsed) -> out/v2_select_adam/logs/db57af739e2e.log
+[96/144] ok gpu=1 3038f1be8fa2 (107.7 min elapsed) -> out/v2_select_adam/logs/3038f1be8fa2.log
+[97/144] ok gpu=1 a16acc27c44a (107.8 min elapsed) -> out/v2_select_adam/logs/a16acc27c44a.log
+[98/144] ok gpu=0 8621edde11d3 (107.9 min elapsed) -> out/v2_select_adam/logs/8621edde11d3.log
+[99/144] ok gpu=1 16ab4e854a46 (107.9 min elapsed) -> out/v2_select_adam/logs/16ab4e854a46.log
+[100/144] ok gpu=0 15baa684bcfd (107.9 min elapsed) -> out/v2_select_adam/logs/15baa684bcfd.log
+[101/144] ok gpu=1 89c68f87b26c (107.9 min elapsed) -> out/v2_select_adam/logs/89c68f87b26c.log
+[102/144] ok gpu=0 49ea3cb5c892 (108.0 min elapsed) -> out/v2_select_adam/logs/49ea3cb5c892.log
+[103/144] ok gpu=1 42d441525d56 (108.0 min elapsed) -> out/v2_select_adam/logs/42d441525d56.log
+[104/144] ok gpu=0 49406b162894 (108.0 min elapsed) -> out/v2_select_adam/logs/49406b162894.log
+[105/144] ok gpu=1 c1539f5cf998 (108.0 min elapsed) -> out/v2_select_adam/logs/c1539f5cf998.log
+[106/144] ok gpu=0 58b43795b9f8 (108.1 min elapsed) -> out/v2_select_adam/logs/58b43795b9f8.log
+[107/144] ok gpu=1 e8a69603aeef (108.1 min elapsed) -> out/v2_select_adam/logs/e8a69603aeef.log
+[108/144] ok gpu=0 5590d0c06a8f (108.1 min elapsed) -> out/v2_select_adam/logs/5590d0c06a8f.log
+[109/144] ok gpu=1 96252eb02ffc (108.2 min elapsed) -> out/v2_select_adam/logs/96252eb02ffc.log
+[110/144] ok gpu=0 749006bce568 (108.2 min elapsed) -> out/v2_select_adam/logs/749006bce568.log
+[111/144] ok gpu=0 a8d8b1efe3e8 (108.3 min elapsed) -> out/v2_select_adam/logs/a8d8b1efe3e8.log
+[112/144] ok gpu=1 350d37fa90fc (108.3 min elapsed) -> out/v2_select_adam/logs/350d37fa90fc.log
+[113/144] ok gpu=1 824d4e7a4f86 (108.3 min elapsed) -> out/v2_select_adam/logs/824d4e7a4f86.log
+[114/144] ok gpu=1 ad4ef464bbf4 (108.4 min elapsed) -> out/v2_select_adam/logs/ad4ef464bbf4.log
+[115/144] ok gpu=0 83271f6b4c04 (108.4 min elapsed) -> out/v2_select_adam/logs/83271f6b4c04.log
+[116/144] ok gpu=0 2760eaabcfb2 (108.4 min elapsed) -> out/v2_select_adam/logs/2760eaabcfb2.log
+[117/144] ok gpu=1 1a1eba5b0eb0 (108.4 min elapsed) -> out/v2_select_adam/logs/1a1eba5b0eb0.log
+[118/144] ok gpu=1 446a40cd47df (108.6 min elapsed) -> out/v2_select_adam/logs/446a40cd47df.log
+[119/144] ok gpu=1 01207d571561 (108.7 min elapsed) -> out/v2_select_adam/logs/01207d571561.log
+[120/144] ok gpu=0 8227f9c6f736 (108.7 min elapsed) -> out/v2_select_adam/logs/8227f9c6f736.log
+[121/144] ok gpu=0 461170cb0081 (108.7 min elapsed) -> out/v2_select_adam/logs/461170cb0081.log
+[122/144] ok gpu=1 c4fa4805752f (108.8 min elapsed) -> out/v2_select_adam/logs/c4fa4805752f.log
+[123/144] ok gpu=0 c38e788bce72 (108.9 min elapsed) -> out/v2_select_adam/logs/c38e788bce72.log
+[124/144] ok gpu=0 6523caf47118 (108.9 min elapsed) -> out/v2_select_adam/logs/6523caf47118.log
+[125/144] ok gpu=1 d59f3eb40149 (108.9 min elapsed) -> out/v2_select_adam/logs/d59f3eb40149.log
+[126/144] ok gpu=1 9bc1ad9a3b65 (109.0 min elapsed) -> out/v2_select_adam/logs/9bc1ad9a3b65.log
+[127/144] ok gpu=0 7d0399779f19 (109.0 min elapsed) -> out/v2_select_adam/logs/7d0399779f19.log
+[128/144] ok gpu=0 aebee1a37d75 (109.1 min elapsed) -> out/v2_select_adam/logs/aebee1a37d75.log
+[129/144] ok gpu=1 e0c3b8ff705e (109.1 min elapsed) -> out/v2_select_adam/logs/e0c3b8ff705e.log
+[130/144] ok gpu=1 6539300495f6 (109.1 min elapsed) -> out/v2_select_adam/logs/6539300495f6.log
+[131/144] ok gpu=0 fc0cd271ed34 (109.2 min elapsed) -> out/v2_select_adam/logs/fc0cd271ed34.log
+[132/144] ok gpu=1 1cf39854864d (109.2 min elapsed) -> out/v2_select_adam/logs/1cf39854864d.log
+[133/144] ok gpu=0 2a072bb9beac (109.2 min elapsed) -> out/v2_select_adam/logs/2a072bb9beac.log
+[134/144] ok gpu=1 5314487e304e (109.2 min elapsed) -> out/v2_select_adam/logs/5314487e304e.log
+[135/144] ok gpu=0 2b36a86c9613 (109.3 min elapsed) -> out/v2_select_adam/logs/2b36a86c9613.log
+[136/144] ok gpu=0 f710877fc918 (109.3 min elapsed) -> out/v2_select_adam/logs/f710877fc918.log
+[137/144] ok gpu=1 078c74c51314 (109.4 min elapsed) -> out/v2_select_adam/logs/078c74c51314.log
+[138/144] ok gpu=1 a5fe35bea6c6 (109.4 min elapsed) -> out/v2_select_adam/logs/a5fe35bea6c6.log
+[139/144] ok gpu=0 dfb3f2f032fc (109.4 min elapsed) -> out/v2_select_adam/logs/dfb3f2f032fc.log
+[140/144] ok gpu=0 cc340d2218aa (109.5 min elapsed) -> out/v2_select_adam/logs/cc340d2218aa.log
+[141/144] ok gpu=1 e40a88e82e43 (109.5 min elapsed) -> out/v2_select_adam/logs/e40a88e82e43.log
+[142/144] ok gpu=1 e58749ee82f0 (109.6 min elapsed) -> out/v2_select_adam/logs/e58749ee82f0.log
+[143/144] ok gpu=0 14c05740bf12 (109.7 min elapsed) -> out/v2_select_adam/logs/14c05740bf12.log
+[144/144] ok gpu=0 331009100b8f (109.8 min elapsed) -> out/v2_select_adam/logs/331009100b8f.log
+All done in 109.8 min. Results in out/v2_select_adam/
+
+adamw: mean plateau in steps per learning rate. '*' marks the selected rate, 'k/n' means only k of n seeds reached the threshold within the cap.
+
+     (d, T)     cap      3e-05     0.0001     0.0003      0.001      0.003   selected  status
+   (16, 32)    3000                   525        264       183*              0.001     edge-high
+   (16, 64)    3000                   810        402       261*              0.001     edge-high
+  (16, 128)    3000                  1417        711       456*              0.001     edge-high
+  (16, 256)    3800                  2318       1223       981*              0.001     edge-high
+   (32, 32)    3000                  1116        527       324*              0.001     edge-high
+   (32, 64)    3000                              861       505*       1567   0.001     ok
+  (32, 128)    4500                  3046       1454       879*              0.001     edge-high
+  (32, 256)    9700                  5693       3052      2386*              0.001     edge-high
+   (64, 32)    3800                  2729       1292       731*              0.001     edge-high
+   (64, 64)    6600                  4339       2143      1285*              0.001     edge-high
+  (64, 128)   13000                  7711       4244      3021*              0.001     edge-high
+  (64, 256)   41600      34263     14312*        2/3                         0.0001    ok
+  (128, 32)   10100                  6682       3261      1798*              0.001     edge-high
+  (128, 64)   18000                 10632       5733      3853*              0.001     edge-high
+ (128, 128)   60800      45538     20828*      48988                         0.0001    ok
+ (128, 256)  100000     87745*        2/3        0/3                         3e-05     edge-low
+
+16 sizes: 12 edge-high, 1 edge-low, 3 ok. Written to grids/v2_selected.json.
+Some rates lie on the edge of the range: python scripts/make_grids_v2.py select --opt adamw --extend
+grids/v2_select_adam_ext.yaml: 39 runs, at most 5 run-hours if every run trained to its cap. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 03:22:46  grids/v2_select_adam_ext.yaml
+39 jobs in grid, 0 already done, 39 to run
+[1/39] ok gpu=1 7e297b8725b1 (0.9 min elapsed) -> out/v2_select_adam/logs/7e297b8725b1.log
+[2/39] ok gpu=1 e0d9225d2f49 (3.3 min elapsed) -> out/v2_select_adam/logs/e0d9225d2f49.log
+[3/39] ok gpu=1 e88b6b334bdd (5.6 min elapsed) -> out/v2_select_adam/logs/e88b6b334bdd.log
+[4/39] ok gpu=1 478c82e800d4 (6.2 min elapsed) -> out/v2_select_adam/logs/478c82e800d4.log
+[5/39] ok gpu=1 35df5612204c (7.0 min elapsed) -> out/v2_select_adam/logs/35df5612204c.log
+[6/39] ok gpu=1 a0a4f3bf6e14 (7.6 min elapsed) -> out/v2_select_adam/logs/a0a4f3bf6e14.log
+[7/39] ok gpu=1 b5e671ffe6d9 (8.2 min elapsed) -> out/v2_select_adam/logs/b5e671ffe6d9.log
+[8/39] ok gpu=1 8c7a3b14bac6 (8.7 min elapsed) -> out/v2_select_adam/logs/8c7a3b14bac6.log
+[9/39] ok gpu=1 64bffb0efc4b (9.3 min elapsed) -> out/v2_select_adam/logs/64bffb0efc4b.log
+[10/39] ok gpu=1 49702802c2e2 (12.3 min elapsed) -> out/v2_select_adam/logs/49702802c2e2.log
+[11/39] ok gpu=1 152b0d861c97 (14.2 min elapsed) -> out/v2_select_adam/logs/152b0d861c97.log
+[12/39] ok gpu=1 78f675df4e9d (14.9 min elapsed) -> out/v2_select_adam/logs/78f675df4e9d.log
+[13/39] ok gpu=1 d5ba7c87f96f (15.3 min elapsed) -> out/v2_select_adam/logs/d5ba7c87f96f.log
+[14/39] ok gpu=1 8a1ad31f0721 (15.7 min elapsed) -> out/v2_select_adam/logs/8a1ad31f0721.log
+[15/39] ok gpu=1 d7d316643090 (16.3 min elapsed) -> out/v2_select_adam/logs/d7d316643090.log
+[16/39] ok gpu=1 e45eb4691b52 (17.0 min elapsed) -> out/v2_select_adam/logs/e45eb4691b52.log
+[17/39] ok gpu=1 f2557a7327f9 (17.7 min elapsed) -> out/v2_select_adam/logs/f2557a7327f9.log
+[18/39] ok gpu=1 b8596e1bdacd (18.5 min elapsed) -> out/v2_select_adam/logs/b8596e1bdacd.log
+[19/39] ok gpu=1 74c0cf8efefa (19.7 min elapsed) -> out/v2_select_adam/logs/74c0cf8efefa.log
+[20/39] ok gpu=1 352c4f213f49 (20.9 min elapsed) -> out/v2_select_adam/logs/352c4f213f49.log
+[21/39] ok gpu=1 3066fba25e44 (22.1 min elapsed) -> out/v2_select_adam/logs/3066fba25e44.log
+[22/39] ok gpu=1 5c87be748934 (22.4 min elapsed) -> out/v2_select_adam/logs/5c87be748934.log
+[23/39] ok gpu=1 4f74b35116f3 (22.7 min elapsed) -> out/v2_select_adam/logs/4f74b35116f3.log
+[24/39] ok gpu=1 3618031d0be6 (22.9 min elapsed) -> out/v2_select_adam/logs/3618031d0be6.log
+[25/39] ok gpu=1 77df98bbe9e2 (23.1 min elapsed) -> out/v2_select_adam/logs/77df98bbe9e2.log
+[26/39] ok gpu=1 cda412581dd0 (23.3 min elapsed) -> out/v2_select_adam/logs/cda412581dd0.log
+[27/39] ok gpu=1 f7f77256ce2d (23.6 min elapsed) -> out/v2_select_adam/logs/f7f77256ce2d.log
+[28/39] ok gpu=1 323635646ee8 (24.0 min elapsed) -> out/v2_select_adam/logs/323635646ee8.log
+[29/39] ok gpu=1 fa83e06cab4f (24.4 min elapsed) -> out/v2_select_adam/logs/fa83e06cab4f.log
+[30/39] ok gpu=1 427fe21a70c1 (24.6 min elapsed) -> out/v2_select_adam/logs/427fe21a70c1.log
+[31/39] ok gpu=1 2264549c7b9a (25.1 min elapsed) -> out/v2_select_adam/logs/2264549c7b9a.log
+[32/39] ok gpu=1 ef5a87fa4f29 (25.1 min elapsed) -> out/v2_select_adam/logs/ef5a87fa4f29.log
+[33/39] ok gpu=1 305cee9ddf9b (25.2 min elapsed) -> out/v2_select_adam/logs/305cee9ddf9b.log
+[34/39] ok gpu=1 d3c7eeb7c278 (25.5 min elapsed) -> out/v2_select_adam/logs/d3c7eeb7c278.log
+[35/39] ok gpu=1 86ac490b3748 (25.5 min elapsed) -> out/v2_select_adam/logs/86ac490b3748.log
+[36/39] ok gpu=1 97bd93d8459e (25.7 min elapsed) -> out/v2_select_adam/logs/97bd93d8459e.log
+[37/39] ok gpu=1 cd683eea1508 (25.7 min elapsed) -> out/v2_select_adam/logs/cd683eea1508.log
+[38/39] ok gpu=0 e7fb75d8ac61 (30.5 min elapsed) -> out/v2_select_adam/logs/e7fb75d8ac61.log
+[39/39] ok gpu=0 21a57ee8296b (30.5 min elapsed) -> out/v2_select_adam/logs/21a57ee8296b.log
+All done in 30.5 min. Results in out/v2_select_adam/
+
+adamw: mean plateau in steps per learning rate. '*' marks the selected rate, 'k/n' means only k of n seeds reached the threshold within the cap.
+
+     (d, T)     cap      1e-05      3e-05     0.0001     0.0003      0.001      0.003   selected  status
+   (16, 32)    3000                              525        264       183*        936   0.001     ok
+   (16, 64)    3000                              810        402       261*        2/3   0.001     ok
+  (16, 128)    3000                             1417        711       456*        1/3   0.001     ok
+  (16, 256)    3800                             2318       1223       981*        0/3   0.001     ok
+   (32, 32)    3000                             1116        527       324*        2/3   0.001     ok
+   (32, 64)    3000                                         861       505*       1567   0.001     ok
+  (32, 128)    4500                             3046       1454       879*        2/3   0.001     ok
+  (32, 256)    9700                             5693       3052      2386*        2/3   0.001     ok
+   (64, 32)    3800                             2729       1292       731*       1380   0.001     ok
+   (64, 64)    6600                             4339       2143      1285*       2832   0.001     ok
+  (64, 128)   13000                             7711       4244      3021*       3165   0.001     ok
+  (64, 256)   41600                 34263     14312*        2/3                         0.0001    ok
+  (128, 32)   10100                             6682       3261      1798*       3691   0.001     ok
+  (128, 64)   18000                            10632       5733      3853*        1/3   0.001     ok
+ (128, 128)   60800                 45538     20828*      48988                         0.0001    ok
+ (128, 256)  100000        0/3     87745*        2/3        0/3                         3e-05     ok
+
+16 sizes: 16 ok. Written to grids/v2_selected.json.
+adamw: every selected rate has a slower neighbour on both sides, nothing to extend.
+grids/v2_select_muon.yaml: 144 runs, at most 32 run-hours if every run trained to its cap, about 23 run-hours expected. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 03:53:17  grids/v2_select_muon.yaml
+144 jobs in grid, 0 already done, 144 to run
+[1/144] ok gpu=1 846b6e0ea0c5 (1.4 min elapsed) -> out/v2_select_muon/logs/846b6e0ea0c5.log
+[2/144] ok gpu=1 af83658c3dc3 (2.1 min elapsed) -> out/v2_select_muon/logs/af83658c3dc3.log
+[3/144] ok gpu=0 f0ecbec205b2 (2.1 min elapsed) -> out/v2_select_muon/logs/f0ecbec205b2.log
+[4/144] ok gpu=0 06e2922eb516 (2.1 min elapsed) -> out/v2_select_muon/logs/06e2922eb516.log
+[5/144] ok gpu=1 be19d3d10356 (2.7 min elapsed) -> out/v2_select_muon/logs/be19d3d10356.log
+[6/144] ok gpu=1 1568969c4a20 (3.2 min elapsed) -> out/v2_select_muon/logs/1568969c4a20.log
+[7/144] ok gpu=0 1c8a52439a5c (3.4 min elapsed) -> out/v2_select_muon/logs/1c8a52439a5c.log
+[8/144] ok gpu=0 6301df81b847 (3.4 min elapsed) -> out/v2_select_muon/logs/6301df81b847.log
+[9/144] ok gpu=1 b56930ecae3d (3.9 min elapsed) -> out/v2_select_muon/logs/b56930ecae3d.log
+[10/144] ok gpu=0 17327a3bd7f8 (9.2 min elapsed) -> out/v2_select_muon/logs/17327a3bd7f8.log
+[11/144] ok gpu=1 562c8b54bf14 (9.4 min elapsed) -> out/v2_select_muon/logs/562c8b54bf14.log
+[12/144] ok gpu=0 f1d7fa150189 (9.6 min elapsed) -> out/v2_select_muon/logs/f1d7fa150189.log
+[13/144] ok gpu=0 7c5b06577405 (11.7 min elapsed) -> out/v2_select_muon/logs/7c5b06577405.log
+[14/144] ok gpu=1 7882139c9a34 (13.9 min elapsed) -> out/v2_select_muon/logs/7882139c9a34.log
+[15/144] ok gpu=0 1de0bff04b39 (15.7 min elapsed) -> out/v2_select_muon/logs/1de0bff04b39.log
+[16/144] ok gpu=1 7841e9a43cf3 (16.4 min elapsed) -> out/v2_select_muon/logs/7841e9a43cf3.log
+[17/144] ok gpu=0 12b18d693ad6 (17.3 min elapsed) -> out/v2_select_muon/logs/12b18d693ad6.log
+[18/144] ok gpu=1 87b5e71536e9 (18.0 min elapsed) -> out/v2_select_muon/logs/87b5e71536e9.log
+[19/144] ok gpu=0 d442c411ac0e (18.3 min elapsed) -> out/v2_select_muon/logs/d442c411ac0e.log
+[20/144] ok gpu=0 d5accfa8f9e0 (19.0 min elapsed) -> out/v2_select_muon/logs/d5accfa8f9e0.log
+[21/144] ok gpu=1 c44862495ae9 (19.0 min elapsed) -> out/v2_select_muon/logs/c44862495ae9.log
+[22/144] ok gpu=1 316a5ec1225e (19.1 min elapsed) -> out/v2_select_muon/logs/316a5ec1225e.log
+[23/144] ok gpu=0 358f6338d62b (19.2 min elapsed) -> out/v2_select_muon/logs/358f6338d62b.log
+[24/144] ok gpu=0 7bd881004790 (19.9 min elapsed) -> out/v2_select_muon/logs/7bd881004790.log
+[25/144] ok gpu=1 778ada9dbf85 (20.0 min elapsed) -> out/v2_select_muon/logs/778ada9dbf85.log
+[26/144] ok gpu=1 c861a8896d31 (20.0 min elapsed) -> out/v2_select_muon/logs/c861a8896d31.log
+[27/144] ok gpu=0 b88c406e99d9 (20.2 min elapsed) -> out/v2_select_muon/logs/b88c406e99d9.log
+[28/144] ok gpu=0 ce72a1b4a773 (20.8 min elapsed) -> out/v2_select_muon/logs/ce72a1b4a773.log
+[29/144] ok gpu=1 11e80c42b759 (21.1 min elapsed) -> out/v2_select_muon/logs/11e80c42b759.log
+[30/144] ok gpu=0 f9206463577b (21.2 min elapsed) -> out/v2_select_muon/logs/f9206463577b.log
+[31/144] ok gpu=1 6be846d4f4fb (21.3 min elapsed) -> out/v2_select_muon/logs/6be846d4f4fb.log
+[32/144] ok gpu=0 10731fe0d75f (21.3 min elapsed) -> out/v2_select_muon/logs/10731fe0d75f.log
+[33/144] ok gpu=0 e2c27f7f2529 (21.6 min elapsed) -> out/v2_select_muon/logs/e2c27f7f2529.log
+[34/144] ok gpu=1 83bce2f82502 (21.6 min elapsed) -> out/v2_select_muon/logs/83bce2f82502.log
+[35/144] ok gpu=0 e343b55c5273 (21.7 min elapsed) -> out/v2_select_muon/logs/e343b55c5273.log
+[36/144] ok gpu=1 1dfd6f24e928 (21.7 min elapsed) -> out/v2_select_muon/logs/1dfd6f24e928.log
+[37/144] ok gpu=1 14a3e97593d7 (22.4 min elapsed) -> out/v2_select_muon/logs/14a3e97593d7.log
+[38/144] ok gpu=1 9b9368526381 (23.1 min elapsed) -> out/v2_select_muon/logs/9b9368526381.log
+[39/144] ok gpu=1 f94f7efa0165 (23.1 min elapsed) -> out/v2_select_muon/logs/f94f7efa0165.log
+[40/144] ok gpu=0 b942fb73f514 (23.1 min elapsed) -> out/v2_select_muon/logs/b942fb73f514.log
+[41/144] ok gpu=0 0aac1ff8477b (23.2 min elapsed) -> out/v2_select_muon/logs/0aac1ff8477b.log
+[42/144] ok gpu=0 4c634715b255 (23.5 min elapsed) -> out/v2_select_muon/logs/4c634715b255.log
+[43/144] ok gpu=1 883dbc6ef3f2 (23.6 min elapsed) -> out/v2_select_muon/logs/883dbc6ef3f2.log
+[44/144] ok gpu=0 356622047994 (23.6 min elapsed) -> out/v2_select_muon/logs/356622047994.log
+[45/144] ok gpu=1 d79368d93fab (23.8 min elapsed) -> out/v2_select_muon/logs/d79368d93fab.log
+[46/144] ok gpu=1 3703ada216e1 (24.9 min elapsed) -> out/v2_select_muon/logs/3703ada216e1.log
+[47/144] ok gpu=1 796591329731 (25.8 min elapsed) -> out/v2_select_muon/logs/796591329731.log
+[48/144] ok gpu=0 83c79ad34793 (25.8 min elapsed) -> out/v2_select_muon/logs/83c79ad34793.log
+[49/144] ok gpu=0 fb548c089124 (25.9 min elapsed) -> out/v2_select_muon/logs/fb548c089124.log
+[50/144] ok gpu=1 ce4bfcce4f64 (25.9 min elapsed) -> out/v2_select_muon/logs/ce4bfcce4f64.log
+[51/144] ok gpu=0 5b551bbb067d (26.5 min elapsed) -> out/v2_select_muon/logs/5b551bbb067d.log
+[52/144] ok gpu=0 18bc3a381dce (26.5 min elapsed) -> out/v2_select_muon/logs/18bc3a381dce.log
+[53/144] ok gpu=1 9f283e62df51 (26.5 min elapsed) -> out/v2_select_muon/logs/9f283e62df51.log
+[54/144] ok gpu=1 1a3024e714e8 (26.7 min elapsed) -> out/v2_select_muon/logs/1a3024e714e8.log
+[55/144] ok gpu=0 f1eee2aea2ab (26.8 min elapsed) -> out/v2_select_muon/logs/f1eee2aea2ab.log
+[56/144] ok gpu=0 e1f36bc39e5e (26.8 min elapsed) -> out/v2_select_muon/logs/e1f36bc39e5e.log
+[57/144] ok gpu=1 f984cb0a44e0 (26.9 min elapsed) -> out/v2_select_muon/logs/f984cb0a44e0.log
+[58/144] ok gpu=1 327ceda7c684 (26.9 min elapsed) -> out/v2_select_muon/logs/327ceda7c684.log
+[59/144] ok gpu=0 e310340be264 (27.0 min elapsed) -> out/v2_select_muon/logs/e310340be264.log
+[60/144] ok gpu=0 598767ea5a72 (27.0 min elapsed) -> out/v2_select_muon/logs/598767ea5a72.log
+[61/144] ok gpu=1 6516f0477f23 (27.1 min elapsed) -> out/v2_select_muon/logs/6516f0477f23.log
+[62/144] ok gpu=1 14a8796f2210 (27.1 min elapsed) -> out/v2_select_muon/logs/14a8796f2210.log
+[63/144] ok gpu=0 acb7ea94874f (27.2 min elapsed) -> out/v2_select_muon/logs/acb7ea94874f.log
+[64/144] ok gpu=0 50156a3f11e5 (27.2 min elapsed) -> out/v2_select_muon/logs/50156a3f11e5.log
+[65/144] ok gpu=1 8b2d00b24d8b (27.2 min elapsed) -> out/v2_select_muon/logs/8b2d00b24d8b.log
+[66/144] ok gpu=1 d2dcfc6f94f3 (27.3 min elapsed) -> out/v2_select_muon/logs/d2dcfc6f94f3.log
+[67/144] ok gpu=0 d2e640dfc031 (27.3 min elapsed) -> out/v2_select_muon/logs/d2e640dfc031.log
+[68/144] ok gpu=0 06dc2bc50fab (27.3 min elapsed) -> out/v2_select_muon/logs/06dc2bc50fab.log
+[69/144] ok gpu=1 fd7c1e799452 (27.4 min elapsed) -> out/v2_select_muon/logs/fd7c1e799452.log
+[70/144] ok gpu=1 fa4c33784134 (27.4 min elapsed) -> out/v2_select_muon/logs/fa4c33784134.log
+[71/144] ok gpu=0 da66b1c5b0b9 (27.5 min elapsed) -> out/v2_select_muon/logs/da66b1c5b0b9.log
+[72/144] ok gpu=0 86e15b6428f9 (27.5 min elapsed) -> out/v2_select_muon/logs/86e15b6428f9.log
+[73/144] ok gpu=1 cdf851bc9f49 (27.6 min elapsed) -> out/v2_select_muon/logs/cdf851bc9f49.log
+[74/144] ok gpu=1 1ccb9855d19b (27.6 min elapsed) -> out/v2_select_muon/logs/1ccb9855d19b.log
+[75/144] ok gpu=0 b15c13b5d7d5 (27.6 min elapsed) -> out/v2_select_muon/logs/b15c13b5d7d5.log
+[76/144] ok gpu=0 4dde5cedc6fe (27.7 min elapsed) -> out/v2_select_muon/logs/4dde5cedc6fe.log
+[77/144] ok gpu=1 f420da2b79f3 (27.7 min elapsed) -> out/v2_select_muon/logs/f420da2b79f3.log
+[78/144] ok gpu=1 129efc1d547e (27.8 min elapsed) -> out/v2_select_muon/logs/129efc1d547e.log
+[79/144] ok gpu=0 3130caaa8827 (27.8 min elapsed) -> out/v2_select_muon/logs/3130caaa8827.log
+[80/144] ok gpu=0 fb7b0d3f3105 (27.8 min elapsed) -> out/v2_select_muon/logs/fb7b0d3f3105.log
+[81/144] ok gpu=1 aad5b41daed9 (27.9 min elapsed) -> out/v2_select_muon/logs/aad5b41daed9.log
+[82/144] ok gpu=1 678005517276 (28.0 min elapsed) -> out/v2_select_muon/logs/678005517276.log
+[83/144] ok gpu=0 1c49971f8803 (28.1 min elapsed) -> out/v2_select_muon/logs/1c49971f8803.log
+[84/144] ok gpu=0 f57c1800f15a (28.1 min elapsed) -> out/v2_select_muon/logs/f57c1800f15a.log
+[85/144] ok gpu=1 155d7a5ca0c7 (28.1 min elapsed) -> out/v2_select_muon/logs/155d7a5ca0c7.log
+[86/144] ok gpu=1 c85e49faf2dd (28.3 min elapsed) -> out/v2_select_muon/logs/c85e49faf2dd.log
+[87/144] ok gpu=1 f34584ceec61 (28.3 min elapsed) -> out/v2_select_muon/logs/f34584ceec61.log
+[88/144] ok gpu=0 28490428e3b0 (28.3 min elapsed) -> out/v2_select_muon/logs/28490428e3b0.log
+[89/144] ok gpu=0 8bb060ca5df4 (28.3 min elapsed) -> out/v2_select_muon/logs/8bb060ca5df4.log
+[90/144] ok gpu=1 db82525a0681 (28.5 min elapsed) -> out/v2_select_muon/logs/db82525a0681.log
+[91/144] ok gpu=1 a5e4dd9ab480 (28.9 min elapsed) -> out/v2_select_muon/logs/a5e4dd9ab480.log
+[92/144] ok gpu=1 22e13a09651f (28.9 min elapsed) -> out/v2_select_muon/logs/22e13a09651f.log
+[93/144] ok gpu=0 bbbf99877a90 (28.9 min elapsed) -> out/v2_select_muon/logs/bbbf99877a90.log
+[94/144] ok gpu=0 c52803a37fc8 (28.9 min elapsed) -> out/v2_select_muon/logs/c52803a37fc8.log
+[95/144] ok gpu=0 a11f520c53a8 (29.3 min elapsed) -> out/v2_select_muon/logs/a11f520c53a8.log
+[96/144] ok gpu=0 4a24ef5f1987 (29.3 min elapsed) -> out/v2_select_muon/logs/4a24ef5f1987.log
+[97/144] ok gpu=1 b96be8ad8275 (29.3 min elapsed) -> out/v2_select_muon/logs/b96be8ad8275.log
+[98/144] ok gpu=1 d2a3261a6d14 (29.3 min elapsed) -> out/v2_select_muon/logs/d2a3261a6d14.log
+[99/144] ok gpu=1 e2c7aa403495 (29.5 min elapsed) -> out/v2_select_muon/logs/e2c7aa403495.log
+[100/144] ok gpu=1 af85ab6c8ade (29.5 min elapsed) -> out/v2_select_muon/logs/af85ab6c8ade.log
+[101/144] ok gpu=0 d9156306465a (29.5 min elapsed) -> out/v2_select_muon/logs/d9156306465a.log
+[102/144] ok gpu=0 f304f4882f65 (29.6 min elapsed) -> out/v2_select_muon/logs/f304f4882f65.log
+[103/144] ok gpu=1 5d0dfb47d8ac (29.6 min elapsed) -> out/v2_select_muon/logs/5d0dfb47d8ac.log
+[104/144] ok gpu=1 fc7235f51f2f (29.7 min elapsed) -> out/v2_select_muon/logs/fc7235f51f2f.log
+[105/144] ok gpu=0 c00f747a7cd4 (29.7 min elapsed) -> out/v2_select_muon/logs/c00f747a7cd4.log
+[106/144] ok gpu=0 d1dcc6982bb3 (29.7 min elapsed) -> out/v2_select_muon/logs/d1dcc6982bb3.log
+[107/144] ok gpu=1 d740a306d5de (29.8 min elapsed) -> out/v2_select_muon/logs/d740a306d5de.log
+[108/144] ok gpu=1 60300ef5b1d4 (29.8 min elapsed) -> out/v2_select_muon/logs/60300ef5b1d4.log
+[109/144] ok gpu=0 e362c4769fb8 (29.9 min elapsed) -> out/v2_select_muon/logs/e362c4769fb8.log
+[110/144] ok gpu=0 a20d8f2a9502 (29.9 min elapsed) -> out/v2_select_muon/logs/a20d8f2a9502.log
+[111/144] ok gpu=1 431d06574a43 (29.9 min elapsed) -> out/v2_select_muon/logs/431d06574a43.log
+[112/144] ok gpu=1 50f812f5c22d (30.0 min elapsed) -> out/v2_select_muon/logs/50f812f5c22d.log
+[113/144] ok gpu=0 5ab68e7422af (30.0 min elapsed) -> out/v2_select_muon/logs/5ab68e7422af.log
+[114/144] ok gpu=0 8e1baa9d6145 (30.0 min elapsed) -> out/v2_select_muon/logs/8e1baa9d6145.log
+[115/144] ok gpu=1 0cf723a405ce (30.1 min elapsed) -> out/v2_select_muon/logs/0cf723a405ce.log
+[116/144] ok gpu=1 9124724425c1 (30.1 min elapsed) -> out/v2_select_muon/logs/9124724425c1.log
+[117/144] ok gpu=0 fea291ae4981 (30.2 min elapsed) -> out/v2_select_muon/logs/fea291ae4981.log
+[118/144] ok gpu=0 c90df7c7b411 (30.4 min elapsed) -> out/v2_select_muon/logs/c90df7c7b411.log
+[119/144] ok gpu=0 c76b3baec9a4 (30.4 min elapsed) -> out/v2_select_muon/logs/c76b3baec9a4.log
+[120/144] ok gpu=1 b814cce8b044 (30.5 min elapsed) -> out/v2_select_muon/logs/b814cce8b044.log
+[121/144] ok gpu=1 b8179ff7e820 (30.5 min elapsed) -> out/v2_select_muon/logs/b8179ff7e820.log
+[122/144] ok gpu=0 22f4e7587b35 (30.6 min elapsed) -> out/v2_select_muon/logs/22f4e7587b35.log
+[123/144] ok gpu=0 2f9fe0f7fcdc (30.7 min elapsed) -> out/v2_select_muon/logs/2f9fe0f7fcdc.log
+[124/144] ok gpu=1 249c4fd553fc (30.7 min elapsed) -> out/v2_select_muon/logs/249c4fd553fc.log
+[125/144] ok gpu=1 2b2aaf793ab5 (30.7 min elapsed) -> out/v2_select_muon/logs/2b2aaf793ab5.log
+[126/144] ok gpu=0 5816dc331589 (30.8 min elapsed) -> out/v2_select_muon/logs/5816dc331589.log
+[127/144] ok gpu=0 7697a4b5e28a (30.9 min elapsed) -> out/v2_select_muon/logs/7697a4b5e28a.log
+[128/144] ok gpu=1 72a4f596276e (31.0 min elapsed) -> out/v2_select_muon/logs/72a4f596276e.log
+[129/144] ok gpu=1 ef96d514cad2 (31.0 min elapsed) -> out/v2_select_muon/logs/ef96d514cad2.log
+[130/144] ok gpu=0 37ae8efe18e9 (31.0 min elapsed) -> out/v2_select_muon/logs/37ae8efe18e9.log
+[131/144] ok gpu=0 c8c40d46d06c (31.1 min elapsed) -> out/v2_select_muon/logs/c8c40d46d06c.log
+[132/144] ok gpu=1 41b85bf2cb52 (31.1 min elapsed) -> out/v2_select_muon/logs/41b85bf2cb52.log
+[133/144] ok gpu=1 5077fbc766d4 (31.1 min elapsed) -> out/v2_select_muon/logs/5077fbc766d4.log
+[134/144] ok gpu=0 74cd98544b63 (31.1 min elapsed) -> out/v2_select_muon/logs/74cd98544b63.log
+[135/144] ok gpu=0 02c84b2f5fca (31.2 min elapsed) -> out/v2_select_muon/logs/02c84b2f5fca.log
+[136/144] ok gpu=0 2d4bbd6591ea (31.4 min elapsed) -> out/v2_select_muon/logs/2d4bbd6591ea.log
+[137/144] ok gpu=1 e6ee04244d8e (31.4 min elapsed) -> out/v2_select_muon/logs/e6ee04244d8e.log
+[138/144] ok gpu=0 44b4a916dc5a (31.5 min elapsed) -> out/v2_select_muon/logs/44b4a916dc5a.log
+[139/144] ok gpu=1 b9342802acfd (31.5 min elapsed) -> out/v2_select_muon/logs/b9342802acfd.log
+[140/144] ok gpu=0 24b227f55dc6 (31.7 min elapsed) -> out/v2_select_muon/logs/24b227f55dc6.log
+[141/144] ok gpu=0 1db2432e045f (31.7 min elapsed) -> out/v2_select_muon/logs/1db2432e045f.log
+[142/144] ok gpu=1 0b6429d27570 (31.7 min elapsed) -> out/v2_select_muon/logs/0b6429d27570.log
+[143/144] ok gpu=1 f79a679d11e5 (31.7 min elapsed) -> out/v2_select_muon/logs/f79a679d11e5.log
+[144/144] ok gpu=0 f8fb802c1858 (31.8 min elapsed) -> out/v2_select_muon/logs/f8fb802c1858.log
+All done in 31.8 min. Results in out/v2_select_muon/
+
+muon: mean plateau in steps per learning rate. '*' marks the selected rate, 'k/n' means only k of n seeds reached the threshold within the cap.
+
+     (d, T)     cap     0.0003      0.001      0.003       0.01       0.03   selected  status
+   (16, 32)    3000                   551        286       145*              0.01      edge-high
+   (16, 64)    3000                   703        356       191*              0.01      edge-high
+  (16, 128)    3000                   956        469       263*              0.01      edge-high
+  (16, 256)    3000                  1390        667       426*              0.01      edge-high
+   (32, 32)    3000                   776        399       209*              0.01      edge-high
+   (32, 64)    3000                              528        282       269*   0.03      edge-high
+  (32, 128)    3000                  1562        764       442*              0.01      edge-high
+  (32, 256)    7600       6386       2579      1350*                         0.003     edge-high
+   (64, 32)    3000                  1158        589       335*              0.01      edge-high
+   (64, 64)    3000                  1742        872       557*              0.01      edge-high
+  (64, 128)    9000       7960       3083      1543*                         0.003     edge-high
+  (64, 256)  101200                  5791       3195      3183*              0.01      edge-high
+  (128, 32)    3100                  1951       1014       803*              0.01      edge-high
+  (128, 64)   11900       9340       3811      2046*                         0.003     edge-high
+ (128, 128)   66100                  7470      4329*       4599              0.003     ok
+ (128, 256)  100900                 17611      29461      7884*              0.01      edge-high
+
+16 sizes: 15 edge-high, 1 ok. Written to grids/v2_selected.json.
+Some rates lie on the edge of the range: python scripts/make_grids_v2.py select --opt muon --extend
+grids/v2_select_muon_ext.yaml: 45 runs, at most 9 run-hours if every run trained to its cap. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 04:25:06  grids/v2_select_muon_ext.yaml
+45 jobs in grid, 0 already done, 45 to run
+[1/45] ok gpu=0 04aa2703b46e (33.1 min elapsed) -> out/v2_select_muon/logs/04aa2703b46e.log
+[2/45] ok gpu=0 0f5b11570f21 (33.1 min elapsed) -> out/v2_select_muon/logs/0f5b11570f21.log
+[3/45] ok gpu=1 19ea61b2cbac (33.4 min elapsed) -> out/v2_select_muon/logs/19ea61b2cbac.log
+[4/45] ok gpu=1 89bfd4b748a5 (33.4 min elapsed) -> out/v2_select_muon/logs/89bfd4b748a5.log
+[5/45] ok gpu=1 460f0a1a9a82 (34.7 min elapsed) -> out/v2_select_muon/logs/460f0a1a9a82.log
+[6/45] ok gpu=1 2f2c51745fbe (34.9 min elapsed) -> out/v2_select_muon/logs/2f2c51745fbe.log
+[7/45] ok gpu=1 8ba371af7877 (35.3 min elapsed) -> out/v2_select_muon/logs/8ba371af7877.log
+[8/45] ok gpu=1 54e6d78e4ae3 (35.8 min elapsed) -> out/v2_select_muon/logs/54e6d78e4ae3.log
+[9/45] ok gpu=1 1b0618112aec (36.1 min elapsed) -> out/v2_select_muon/logs/1b0618112aec.log
+[10/45] ok gpu=1 89128c3b5c41 (36.3 min elapsed) -> out/v2_select_muon/logs/89128c3b5c41.log
+[11/45] ok gpu=1 5bea063e02cb (36.7 min elapsed) -> out/v2_select_muon/logs/5bea063e02cb.log
+[12/45] ok gpu=1 a3b306b6faf8 (36.9 min elapsed) -> out/v2_select_muon/logs/a3b306b6faf8.log
+[13/45] ok gpu=1 6606ee861f31 (37.3 min elapsed) -> out/v2_select_muon/logs/6606ee861f31.log
+[14/45] ok gpu=1 e5faa3a7151e (37.4 min elapsed) -> out/v2_select_muon/logs/e5faa3a7151e.log
+[15/45] ok gpu=1 d1ae3ab322bb (37.6 min elapsed) -> out/v2_select_muon/logs/d1ae3ab322bb.log
+[16/45] ok gpu=1 0984a8939cf6 (37.7 min elapsed) -> out/v2_select_muon/logs/0984a8939cf6.log
+[17/45] ok gpu=1 d2303d1800b5 (37.8 min elapsed) -> out/v2_select_muon/logs/d2303d1800b5.log
+[18/45] ok gpu=1 1f26068addf8 (37.9 min elapsed) -> out/v2_select_muon/logs/1f26068addf8.log
+[19/45] ok gpu=1 1403eb5a7c95 (37.9 min elapsed) -> out/v2_select_muon/logs/1403eb5a7c95.log
+[20/45] ok gpu=1 d5ed20b0c7fc (38.0 min elapsed) -> out/v2_select_muon/logs/d5ed20b0c7fc.log
+[21/45] ok gpu=1 c231bc507c45 (38.0 min elapsed) -> out/v2_select_muon/logs/c231bc507c45.log
+[22/45] ok gpu=1 7f06c72eef9f (38.1 min elapsed) -> out/v2_select_muon/logs/7f06c72eef9f.log
+[23/45] ok gpu=1 8fb2799cef0e (38.2 min elapsed) -> out/v2_select_muon/logs/8fb2799cef0e.log
+[24/45] ok gpu=1 3b1cd0feab48 (38.3 min elapsed) -> out/v2_select_muon/logs/3b1cd0feab48.log
+[25/45] ok gpu=1 b0550471568c (38.3 min elapsed) -> out/v2_select_muon/logs/b0550471568c.log
+[26/45] ok gpu=1 22a633a500bf (39.3 min elapsed) -> out/v2_select_muon/logs/22a633a500bf.log
+[27/45] ok gpu=1 cae2513d256b (39.3 min elapsed) -> out/v2_select_muon/logs/cae2513d256b.log
+[28/45] ok gpu=1 2a5b10d957e7 (39.5 min elapsed) -> out/v2_select_muon/logs/2a5b10d957e7.log
+[29/45] ok gpu=1 36803199392b (39.6 min elapsed) -> out/v2_select_muon/logs/36803199392b.log
+[30/45] ok gpu=1 5f8a4878e2dc (39.8 min elapsed) -> out/v2_select_muon/logs/5f8a4878e2dc.log
+[31/45] ok gpu=1 1d8fb39b2add (39.9 min elapsed) -> out/v2_select_muon/logs/1d8fb39b2add.log
+[32/45] ok gpu=1 052804530a45 (40.2 min elapsed) -> out/v2_select_muon/logs/052804530a45.log
+[33/45] ok gpu=1 9a0f043885b2 (40.4 min elapsed) -> out/v2_select_muon/logs/9a0f043885b2.log
+[34/45] ok gpu=1 309a56516306 (40.7 min elapsed) -> out/v2_select_muon/logs/309a56516306.log
+[35/45] ok gpu=1 befd3be91fbd (40.9 min elapsed) -> out/v2_select_muon/logs/befd3be91fbd.log
+[36/45] ok gpu=1 2526c9c6c698 (41.2 min elapsed) -> out/v2_select_muon/logs/2526c9c6c698.log
+[37/45] ok gpu=1 d83043f5b28c (41.4 min elapsed) -> out/v2_select_muon/logs/d83043f5b28c.log
+[38/45] ok gpu=1 7b2efd38c8d1 (41.6 min elapsed) -> out/v2_select_muon/logs/7b2efd38c8d1.log
+[39/45] ok gpu=1 a6435e0c538f (41.8 min elapsed) -> out/v2_select_muon/logs/a6435e0c538f.log
+[40/45] ok gpu=1 dc01a9e7ecc7 (41.8 min elapsed) -> out/v2_select_muon/logs/dc01a9e7ecc7.log
+[41/45] ok gpu=1 3b51d7652c06 (42.2 min elapsed) -> out/v2_select_muon/logs/3b51d7652c06.log
+[42/45] ok gpu=1 646df56efc7c (42.2 min elapsed) -> out/v2_select_muon/logs/646df56efc7c.log
+[43/45] ok gpu=1 2718284f2a85 (42.5 min elapsed) -> out/v2_select_muon/logs/2718284f2a85.log
+[44/45] ok gpu=0 6f100a4d3a48 (66.4 min elapsed) -> out/v2_select_muon/logs/6f100a4d3a48.log
+[45/45] ok gpu=0 4a976dbcbeff (66.4 min elapsed) -> out/v2_select_muon/logs/4a976dbcbeff.log
+All done in 66.4 min. Results in out/v2_select_muon/
+
+muon: mean plateau in steps per learning rate. '*' marks the selected rate, 'k/n' means only k of n seeds reached the threshold within the cap.
+
+     (d, T)     cap     0.0003      0.001      0.003       0.01       0.03        0.1   selected  status
+   (16, 32)    3000                   551        286        145        97*              0.03      edge-high
+   (16, 64)    3000                   703        356        191       143*              0.03      edge-high
+  (16, 128)    3000                   956        469        263       222*              0.03      edge-high
+  (16, 256)    3000                  1390        667       426*        0/3              0.01      ok
+   (32, 32)    3000                   776        399        209       162*              0.03      edge-high
+   (32, 64)    3000                              528        282       269*        0/3   0.03      ok
+  (32, 128)    3000                  1562        764       442*        0/3              0.01      ok
+  (32, 256)    7600       6386       2579      1350*       1403                         0.003     ok
+   (64, 32)    3000                  1158        589       335*        1/3              0.01      ok
+   (64, 64)    3000                  1742        872       557*        0/3              0.01      ok
+  (64, 128)    9000       7960       3083      1543*       1652                         0.003     ok
+  (64, 256)  101200                  5791       3195      3183*        0/3              0.01      ok
+  (128, 32)    3100                  1951       1014       803*        0/3              0.01      ok
+  (128, 64)   11900       9340       3811      2046*        1/3                         0.003     ok
+ (128, 128)   66100                  7470      4329*       4599                         0.003     ok
+ (128, 256)  100900                 17611      29461      7884*        0/3              0.01      ok
+
+16 sizes: 4 edge-high, 12 ok. Written to grids/v2_selected.json.
+Some rates lie on the edge of the range: python scripts/make_grids_v2.py select --opt muon --extend
+grids/v2_select_muon_ext.yaml: 12 runs, at most 0 run-hours if every run trained to its cap. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 05:31:29  grids/v2_select_muon_ext.yaml
+12 jobs in grid, 0 already done, 12 to run
+[1/12] ok gpu=0 b3ad57dcb32c (0.4 min elapsed) -> out/v2_select_muon/logs/b3ad57dcb32c.log
+[2/12] ok gpu=0 45ff94b2a926 (0.4 min elapsed) -> out/v2_select_muon/logs/45ff94b2a926.log
+[3/12] ok gpu=1 6618559b5287 (0.4 min elapsed) -> out/v2_select_muon/logs/6618559b5287.log
+[4/12] ok gpu=1 fd58e0b1f0dd (0.5 min elapsed) -> out/v2_select_muon/logs/fd58e0b1f0dd.log
+[5/12] ok gpu=0 3b725dc5035b (0.8 min elapsed) -> out/v2_select_muon/logs/3b725dc5035b.log
+[6/12] ok gpu=0 a4dce07df39b (0.8 min elapsed) -> out/v2_select_muon/logs/a4dce07df39b.log
+[7/12] ok gpu=1 35aeb138c6bc (1.0 min elapsed) -> out/v2_select_muon/logs/35aeb138c6bc.log
+[8/12] ok gpu=1 231a3ebf0958 (1.0 min elapsed) -> out/v2_select_muon/logs/231a3ebf0958.log
+[9/12] ok gpu=0 e2d050f8018b (1.2 min elapsed) -> out/v2_select_muon/logs/e2d050f8018b.log
+[10/12] ok gpu=0 9a37fd710e21 (1.3 min elapsed) -> out/v2_select_muon/logs/9a37fd710e21.log
+[11/12] ok gpu=1 548c6200ae6d (1.4 min elapsed) -> out/v2_select_muon/logs/548c6200ae6d.log
+[12/12] ok gpu=1 5ea00320493e (1.4 min elapsed) -> out/v2_select_muon/logs/5ea00320493e.log
+All done in 1.4 min. Results in out/v2_select_muon/
+
+muon: mean plateau in steps per learning rate. '*' marks the selected rate, 'k/n' means only k of n seeds reached the threshold within the cap.
+
+     (d, T)     cap     0.0003      0.001      0.003       0.01       0.03        0.1   selected  status
+   (16, 32)    3000                   551        286        145        97*        0/3   0.03      ok
+   (16, 64)    3000                   703        356        191       143*        0/3   0.03      ok
+  (16, 128)    3000                   956        469        263       222*        0/3   0.03      ok
+  (16, 256)    3000                  1390        667       426*        0/3              0.01      ok
+   (32, 32)    3000                   776        399        209       162*        0/3   0.03      ok
+   (32, 64)    3000                              528        282       269*        0/3   0.03      ok
+  (32, 128)    3000                  1562        764       442*        0/3              0.01      ok
+  (32, 256)    7600       6386       2579      1350*       1403                         0.003     ok
+   (64, 32)    3000                  1158        589       335*        1/3              0.01      ok
+   (64, 64)    3000                  1742        872       557*        0/3              0.01      ok
+  (64, 128)    9000       7960       3083      1543*       1652                         0.003     ok
+  (64, 256)  101200                  5791       3195      3183*        0/3              0.01      ok
+  (128, 32)    3100                  1951       1014       803*        0/3              0.01      ok
+  (128, 64)   11900       9340       3811      2046*        1/3                         0.003     ok
+ (128, 128)   66100                  7470      4329*       4599                         0.003     ok
+ (128, 256)  100900                 17611      29461      7884*        0/3              0.01      ok
+
+16 sizes: 16 ok. Written to grids/v2_selected.json.
+muon: every selected rate has a slower neighbour on both sides, nothing to extend.
+grids/v2_final.yaml: 160 runs, at most 258 run-hours if every run trained to its cap, about 17 run-hours expected. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 05:32:53  grids/v2_final.yaml
+160 jobs in grid, 0 already done, 160 to run
+[1/160] ok gpu=0 b005a1c81c8d (0.1 min elapsed) -> out/v2_final/logs/b005a1c81c8d.log
+[2/160] ok gpu=0 7a10cd90ceca (0.1 min elapsed) -> out/v2_final/logs/7a10cd90ceca.log
+[3/160] ok gpu=1 a856e2398997 (0.2 min elapsed) -> out/v2_final/logs/a856e2398997.log
+[4/160] ok gpu=0 be76d8980aed (0.2 min elapsed) -> out/v2_final/logs/be76d8980aed.log
+[5/160] ok gpu=1 0880ec818cf2 (0.2 min elapsed) -> out/v2_final/logs/0880ec818cf2.log
+[6/160] ok gpu=0 3d00f6209f76 (0.2 min elapsed) -> out/v2_final/logs/3d00f6209f76.log
+[7/160] ok gpu=1 feba16d63171 (0.3 min elapsed) -> out/v2_final/logs/feba16d63171.log
+[8/160] ok gpu=0 4866fc10ca0b (0.3 min elapsed) -> out/v2_final/logs/4866fc10ca0b.log
+[9/160] ok gpu=1 38acb23602f7 (0.3 min elapsed) -> out/v2_final/logs/38acb23602f7.log
+[10/160] ok gpu=0 7f2376722624 (0.4 min elapsed) -> out/v2_final/logs/7f2376722624.log
+[11/160] ok gpu=1 d574c1169129 (0.4 min elapsed) -> out/v2_final/logs/d574c1169129.log
+[12/160] ok gpu=0 f4460cc297a7 (0.4 min elapsed) -> out/v2_final/logs/f4460cc297a7.log
+[13/160] ok gpu=1 3bda1aa4b5a8 (0.4 min elapsed) -> out/v2_final/logs/3bda1aa4b5a8.log
+[14/160] ok gpu=0 a9426d0f0726 (0.5 min elapsed) -> out/v2_final/logs/a9426d0f0726.log
+[15/160] ok gpu=1 5943aad85d03 (0.5 min elapsed) -> out/v2_final/logs/5943aad85d03.log
+[16/160] ok gpu=0 dbf469ee4b8d (0.5 min elapsed) -> out/v2_final/logs/dbf469ee4b8d.log
+[17/160] ok gpu=1 5197f6a2609b (0.6 min elapsed) -> out/v2_final/logs/5197f6a2609b.log
+[18/160] ok gpu=0 71dc970b5fac (0.6 min elapsed) -> out/v2_final/logs/71dc970b5fac.log
+[19/160] ok gpu=1 9528233ce62b (0.7 min elapsed) -> out/v2_final/logs/9528233ce62b.log
+[20/160] ok gpu=0 aee6396a1518 (0.7 min elapsed) -> out/v2_final/logs/aee6396a1518.log
+[21/160] ok gpu=1 89d8e4500905 (0.7 min elapsed) -> out/v2_final/logs/89d8e4500905.log
+[22/160] ok gpu=0 6387de83f2f4 (0.7 min elapsed) -> out/v2_final/logs/6387de83f2f4.log
+[23/160] ok gpu=1 2eec0da055d3 (0.8 min elapsed) -> out/v2_final/logs/2eec0da055d3.log
+[24/160] ok gpu=0 0a12e214e079 (0.8 min elapsed) -> out/v2_final/logs/0a12e214e079.log
+[25/160] ok gpu=1 7291088f255b (0.9 min elapsed) -> out/v2_final/logs/7291088f255b.log
+[26/160] ok gpu=0 0eccb1d558be (0.9 min elapsed) -> out/v2_final/logs/0eccb1d558be.log
+[27/160] ok gpu=0 4ff755af71bc (1.0 min elapsed) -> out/v2_final/logs/4ff755af71bc.log
+[28/160] ok gpu=1 e06a29eefe6d (1.0 min elapsed) -> out/v2_final/logs/e06a29eefe6d.log
+[29/160] ok gpu=1 dac255971a18 (1.0 min elapsed) -> out/v2_final/logs/dac255971a18.log
+[30/160] ok gpu=0 555f5954a464 (1.1 min elapsed) -> out/v2_final/logs/555f5954a464.log
+[31/160] ok gpu=0 76c37a229d7d (1.5 min elapsed) -> out/v2_final/logs/76c37a229d7d.log
+[32/160] ok gpu=1 9315a5857cba (1.5 min elapsed) -> out/v2_final/logs/9315a5857cba.log
+[33/160] ok gpu=1 46220737247f (1.5 min elapsed) -> out/v2_final/logs/46220737247f.log
+[34/160] ok gpu=0 2f49594fde31 (1.5 min elapsed) -> out/v2_final/logs/2f49594fde31.log
+[35/160] ok gpu=1 085529911145 (1.9 min elapsed) -> out/v2_final/logs/085529911145.log
+[36/160] ok gpu=1 874799382da5 (1.9 min elapsed) -> out/v2_final/logs/874799382da5.log
+[37/160] ok gpu=0 04af80cb2568 (1.9 min elapsed) -> out/v2_final/logs/04af80cb2568.log
+[38/160] ok gpu=0 f1cb3ad42698 (2.0 min elapsed) -> out/v2_final/logs/f1cb3ad42698.log
+[39/160] ok gpu=0 d15c2ea22718 (2.0 min elapsed) -> out/v2_final/logs/d15c2ea22718.log
+[40/160] ok gpu=0 a441c95487bd (2.1 min elapsed) -> out/v2_final/logs/a441c95487bd.log
+[41/160] ok gpu=0 8aa0025b225f (2.1 min elapsed) -> out/v2_final/logs/8aa0025b225f.log
+[42/160] ok gpu=0 c4956159e91a (2.2 min elapsed) -> out/v2_final/logs/c4956159e91a.log
+[43/160] ok gpu=1 a5387aabe57e (2.2 min elapsed) -> out/v2_final/logs/a5387aabe57e.log
+[44/160] ok gpu=1 88b4e92266a9 (2.2 min elapsed) -> out/v2_final/logs/88b4e92266a9.log
+[45/160] ok gpu=0 b5bf7714f46d (2.2 min elapsed) -> out/v2_final/logs/b5bf7714f46d.log
+[46/160] ok gpu=0 702d8f5cdd18 (2.3 min elapsed) -> out/v2_final/logs/702d8f5cdd18.log
+[47/160] ok gpu=1 e94ba94c3fb4 (2.3 min elapsed) -> out/v2_final/logs/e94ba94c3fb4.log
+[48/160] ok gpu=1 c600bd8ce565 (2.3 min elapsed) -> out/v2_final/logs/c600bd8ce565.log
+[49/160] ok gpu=0 8b6c0a5916cd (2.4 min elapsed) -> out/v2_final/logs/8b6c0a5916cd.log
+[50/160] ok gpu=0 740d6f28e319 (2.4 min elapsed) -> out/v2_final/logs/740d6f28e319.log
+[51/160] ok gpu=0 238ce12a2cd9 (2.5 min elapsed) -> out/v2_final/logs/238ce12a2cd9.log
+[52/160] ok gpu=1 e996d1913fff (2.5 min elapsed) -> out/v2_final/logs/e996d1913fff.log
+[53/160] ok gpu=1 7c2a9808b418 (2.5 min elapsed) -> out/v2_final/logs/7c2a9808b418.log
+[54/160] ok gpu=0 5da0a9e4441c (2.6 min elapsed) -> out/v2_final/logs/5da0a9e4441c.log
+[55/160] ok gpu=0 1899503204bb (2.6 min elapsed) -> out/v2_final/logs/1899503204bb.log
+[56/160] ok gpu=1 8fa51327b50e (2.6 min elapsed) -> out/v2_final/logs/8fa51327b50e.log
+[57/160] ok gpu=1 6d4b5856974f (2.6 min elapsed) -> out/v2_final/logs/6d4b5856974f.log
+[58/160] ok gpu=0 1b5a3794cb54 (2.7 min elapsed) -> out/v2_final/logs/1b5a3794cb54.log
+[59/160] ok gpu=0 bd7f27c54061 (2.8 min elapsed) -> out/v2_final/logs/bd7f27c54061.log
+[60/160] ok gpu=1 9215b0366c4d (2.8 min elapsed) -> out/v2_final/logs/9215b0366c4d.log
+[61/160] ok gpu=1 f12837faa7ad (3.0 min elapsed) -> out/v2_final/logs/f12837faa7ad.log
+[62/160] ok gpu=0 329e14419bad (3.0 min elapsed) -> out/v2_final/logs/329e14419bad.log
+[63/160] ok gpu=1 ba9a6f3ddda1 (3.1 min elapsed) -> out/v2_final/logs/ba9a6f3ddda1.log
+[64/160] ok gpu=0 ad5d9501cf98 (3.1 min elapsed) -> out/v2_final/logs/ad5d9501cf98.log
+[65/160] ok gpu=0 f9121f917a96 (3.2 min elapsed) -> out/v2_final/logs/f9121f917a96.log
+[66/160] ok gpu=1 8c808c9a42b4 (3.3 min elapsed) -> out/v2_final/logs/8c808c9a42b4.log
+[67/160] ok gpu=0 b6d48740aff3 (3.3 min elapsed) -> out/v2_final/logs/b6d48740aff3.log
+[68/160] ok gpu=1 f5d4600d0f51 (3.3 min elapsed) -> out/v2_final/logs/f5d4600d0f51.log
+[69/160] ok gpu=0 b46bf3fc6477 (3.4 min elapsed) -> out/v2_final/logs/b46bf3fc6477.log
+[70/160] ok gpu=1 a89f386aedcc (3.5 min elapsed) -> out/v2_final/logs/a89f386aedcc.log
+[71/160] ok gpu=1 4fcd55e43f0d (4.7 min elapsed) -> out/v2_final/logs/4fcd55e43f0d.log
+[72/160] ok gpu=1 650b82787ce1 (4.8 min elapsed) -> out/v2_final/logs/650b82787ce1.log
+[73/160] ok gpu=0 bdd1f0a72dca (5.0 min elapsed) -> out/v2_final/logs/bdd1f0a72dca.log
+[74/160] ok gpu=0 9c6f9ad5595d (5.2 min elapsed) -> out/v2_final/logs/9c6f9ad5595d.log
+[75/160] ok gpu=1 02a6520c1e94 (5.8 min elapsed) -> out/v2_final/logs/02a6520c1e94.log
+[76/160] ok gpu=0 c51e50aff78d (5.8 min elapsed) -> out/v2_final/logs/c51e50aff78d.log
+[77/160] ok gpu=0 d7171f3af00e (6.1 min elapsed) -> out/v2_final/logs/d7171f3af00e.log
+[78/160] ok gpu=0 a08ad8ff45ef (6.3 min elapsed) -> out/v2_final/logs/a08ad8ff45ef.log
+[79/160] ok gpu=0 1db80fd03abb (6.5 min elapsed) -> out/v2_final/logs/1db80fd03abb.log
+[80/160] ok gpu=0 8ba33498aa15 (6.5 min elapsed) -> out/v2_final/logs/8ba33498aa15.log
+[81/160] ok gpu=0 73795ec4b056 (6.7 min elapsed) -> out/v2_final/logs/73795ec4b056.log
+[82/160] ok gpu=0 fd4eb1a1cefd (6.7 min elapsed) -> out/v2_final/logs/fd4eb1a1cefd.log
+[83/160] ok gpu=1 df127c0dbdda (6.7 min elapsed) -> out/v2_final/logs/df127c0dbdda.log
+[84/160] ok gpu=1 90c0f8c8c59f (6.7 min elapsed) -> out/v2_final/logs/90c0f8c8c59f.log
+[85/160] ok gpu=0 887ba5855522 (6.8 min elapsed) -> out/v2_final/logs/887ba5855522.log
+[86/160] ok gpu=0 8a19767b6071 (6.8 min elapsed) -> out/v2_final/logs/8a19767b6071.log
+[87/160] ok gpu=1 4da1f59e7dee (6.8 min elapsed) -> out/v2_final/logs/4da1f59e7dee.log
+[88/160] ok gpu=1 03e3fadf23c3 (6.9 min elapsed) -> out/v2_final/logs/03e3fadf23c3.log
+[89/160] ok gpu=0 6a1c0f487685 (6.9 min elapsed) -> out/v2_final/logs/6a1c0f487685.log
+[90/160] ok gpu=0 2c830b91b47e (7.0 min elapsed) -> out/v2_final/logs/2c830b91b47e.log
+[91/160] ok gpu=1 d9c9a617ef8a (7.1 min elapsed) -> out/v2_final/logs/d9c9a617ef8a.log
+[92/160] ok gpu=1 833b3abb2acb (7.1 min elapsed) -> out/v2_final/logs/833b3abb2acb.log
+[93/160] ok gpu=0 f86144b89bfd (7.2 min elapsed) -> out/v2_final/logs/f86144b89bfd.log
+[94/160] ok gpu=0 6d015f2774e4 (7.3 min elapsed) -> out/v2_final/logs/6d015f2774e4.log
+[95/160] ok gpu=1 cadc716e3ef7 (7.3 min elapsed) -> out/v2_final/logs/cadc716e3ef7.log
+[96/160] ok gpu=1 301fe79a9c48 (7.4 min elapsed) -> out/v2_final/logs/301fe79a9c48.log
+[97/160] ok gpu=0 9c2d76d29f32 (7.4 min elapsed) -> out/v2_final/logs/9c2d76d29f32.log
+[98/160] ok gpu=0 ade80f05a5ac (7.4 min elapsed) -> out/v2_final/logs/ade80f05a5ac.log
+[99/160] ok gpu=1 e529c8812fc6 (7.5 min elapsed) -> out/v2_final/logs/e529c8812fc6.log
+[100/160] ok gpu=1 bd302c875d93 (7.5 min elapsed) -> out/v2_final/logs/bd302c875d93.log
+[101/160] ok gpu=0 2f9bcd09d683 (8.3 min elapsed) -> out/v2_final/logs/2f9bcd09d683.log
+[102/160] ok gpu=1 68f6a976ebc9 (8.4 min elapsed) -> out/v2_final/logs/68f6a976ebc9.log
+[103/160] ok gpu=1 5fd55d5897ca (8.8 min elapsed) -> out/v2_final/logs/5fd55d5897ca.log
+[104/160] ok gpu=1 bf2f345146e8 (8.9 min elapsed) -> out/v2_final/logs/bf2f345146e8.log
+[105/160] ok gpu=0 7ba74a1f266a (9.1 min elapsed) -> out/v2_final/logs/7ba74a1f266a.log
+[106/160] ok gpu=1 496c2deb0ec9 (9.4 min elapsed) -> out/v2_final/logs/496c2deb0ec9.log
+[107/160] ok gpu=1 e58f801e3c6f (9.5 min elapsed) -> out/v2_final/logs/e58f801e3c6f.log
+[108/160] ok gpu=0 4b38f25c48c5 (9.7 min elapsed) -> out/v2_final/logs/4b38f25c48c5.log
+[109/160] ok gpu=1 aa58bdd16833 (10.0 min elapsed) -> out/v2_final/logs/aa58bdd16833.log
+[110/160] ok gpu=0 f570662e6fee (16.9 min elapsed) -> out/v2_final/logs/f570662e6fee.log
+[111/160] ok gpu=1 8832b9a267b6 (18.0 min elapsed) -> out/v2_final/logs/8832b9a267b6.log
+[112/160] ok gpu=1 51df53e7502a (18.5 min elapsed) -> out/v2_final/logs/51df53e7502a.log
+[113/160] ok gpu=1 8a97b149ebfa (20.8 min elapsed) -> out/v2_final/logs/8a97b149ebfa.log
+[114/160] ok gpu=1 81cd55eddc84 (23.2 min elapsed) -> out/v2_final/logs/81cd55eddc84.log
+[115/160] ok gpu=1 f24ecb88600a (24.9 min elapsed) -> out/v2_final/logs/f24ecb88600a.log
+[116/160] ok gpu=0 bd3f935fa51e (24.9 min elapsed) -> out/v2_final/logs/bd3f935fa51e.log
+[117/160] ok gpu=1 d5ab70f09fa6 (25.3 min elapsed) -> out/v2_final/logs/d5ab70f09fa6.log
+[118/160] ok gpu=1 be3f7266094a (25.8 min elapsed) -> out/v2_final/logs/be3f7266094a.log
+[119/160] ok gpu=1 d6ffafebe361 (26.3 min elapsed) -> out/v2_final/logs/d6ffafebe361.log
+[120/160] ok gpu=1 f138fb9ff631 (26.4 min elapsed) -> out/v2_final/logs/f138fb9ff631.log
+[121/160] ok gpu=1 aaac1d5820a0 (26.7 min elapsed) -> out/v2_final/logs/aaac1d5820a0.log
+[122/160] ok gpu=1 571f0f6e66c1 (26.8 min elapsed) -> out/v2_final/logs/571f0f6e66c1.log
+[123/160] ok gpu=1 1a2f4c8c3b9e (27.0 min elapsed) -> out/v2_final/logs/1a2f4c8c3b9e.log
+[124/160] ok gpu=1 dcab9a58505b (27.0 min elapsed) -> out/v2_final/logs/dcab9a58505b.log
+[125/160] ok gpu=0 c09aa3c11229 (27.0 min elapsed) -> out/v2_final/logs/c09aa3c11229.log
+[126/160] ok gpu=1 8720cb8b9d66 (27.2 min elapsed) -> out/v2_final/logs/8720cb8b9d66.log
+[127/160] ok gpu=1 de164b7883d4 (27.2 min elapsed) -> out/v2_final/logs/de164b7883d4.log
+[128/160] ok gpu=0 3cb9fb4f91c8 (27.3 min elapsed) -> out/v2_final/logs/3cb9fb4f91c8.log
+[129/160] ok gpu=1 8c72403fd331 (27.4 min elapsed) -> out/v2_final/logs/8c72403fd331.log
+[130/160] ok gpu=1 bed66c83eeec (28.1 min elapsed) -> out/v2_final/logs/bed66c83eeec.log
+[131/160] ok gpu=1 313fbc0f044a (28.3 min elapsed) -> out/v2_final/logs/313fbc0f044a.log
+[132/160] ok gpu=0 f14cf540cdc8 (28.4 min elapsed) -> out/v2_final/logs/f14cf540cdc8.log
+[133/160] ok gpu=0 42999ef9b242 (29.0 min elapsed) -> out/v2_final/logs/42999ef9b242.log
+[134/160] ok gpu=0 fb4464d1d746 (29.7 min elapsed) -> out/v2_final/logs/fb4464d1d746.log
+[135/160] ok gpu=0 1e2d26152088 (30.3 min elapsed) -> out/v2_final/logs/1e2d26152088.log
+[136/160] ok gpu=0 23ee039675f8 (30.9 min elapsed) -> out/v2_final/logs/23ee039675f8.log
+[137/160] ok gpu=0 fc4ca2a40533 (31.6 min elapsed) -> out/v2_final/logs/fc4ca2a40533.log
+[138/160] ok gpu=0 db173c9d6534 (37.5 min elapsed) -> out/v2_final/logs/db173c9d6534.log
+[139/160] ok gpu=0 a5a1e11572b1 (38.1 min elapsed) -> out/v2_final/logs/a5a1e11572b1.log
+[140/160] ok gpu=0 5ba59578b9fc (43.0 min elapsed) -> out/v2_final/logs/5ba59578b9fc.log
+[141/160] ok gpu=0 e4de9347bc0b (44.2 min elapsed) -> out/v2_final/logs/e4de9347bc0b.log
+[142/160] ok gpu=1 baa54ec62235 (47.1 min elapsed) -> out/v2_final/logs/baa54ec62235.log
+[143/160] ok gpu=1 2095b9f210fa (47.4 min elapsed) -> out/v2_final/logs/2095b9f210fa.log
+[144/160] ok gpu=1 3a950b0068e8 (48.7 min elapsed) -> out/v2_final/logs/3a950b0068e8.log
+[145/160] ok gpu=1 f7df9838ed8e (49.1 min elapsed) -> out/v2_final/logs/f7df9838ed8e.log
+[146/160] ok gpu=0 19b8d3782b8b (49.3 min elapsed) -> out/v2_final/logs/19b8d3782b8b.log
+[147/160] ok gpu=0 7a45e54bb175 (49.5 min elapsed) -> out/v2_final/logs/7a45e54bb175.log
+[148/160] ok gpu=1 286371a03e2d (50.3 min elapsed) -> out/v2_final/logs/286371a03e2d.log
+[149/160] ok gpu=1 2ad7028609bf (50.8 min elapsed) -> out/v2_final/logs/2ad7028609bf.log
+[150/160] ok gpu=0 63f00030785b (51.2 min elapsed) -> out/v2_final/logs/63f00030785b.log
+[151/160] ok gpu=1 f464a7b3a6fe (97.6 min elapsed) -> out/v2_final/logs/f464a7b3a6fe.log
+[152/160] ok gpu=1 ce1b5b708fa4 (99.5 min elapsed) -> out/v2_final/logs/ce1b5b708fa4.log
+[153/160] ok gpu=0 c2c69e4dfe02 (103.1 min elapsed) -> out/v2_final/logs/c2c69e4dfe02.log
+[154/160] ok gpu=0 ccf22b825373 (103.3 min elapsed) -> out/v2_final/logs/ccf22b825373.log
+[155/160] ok gpu=1 b63870dedb8f (104.2 min elapsed) -> out/v2_final/logs/b63870dedb8f.log
+[156/160] ok gpu=1 28774cb946b0 (109.2 min elapsed) -> out/v2_final/logs/28774cb946b0.log
+[157/160] ok gpu=0 a03d1bc6f1ed (109.8 min elapsed) -> out/v2_final/logs/a03d1bc6f1ed.log
+[158/160] ok gpu=0 e81eedc29bff (109.9 min elapsed) -> out/v2_final/logs/e81eedc29bff.log
+[159/160] ok gpu=1 413262307b6c (114.0 min elapsed) -> out/v2_final/logs/413262307b6c.log
+[160/160] ok gpu=1 23952c9f65dc (131.2 min elapsed) -> out/v2_final/logs/23952c9f65dc.log
+All done in 131.2 min. Results in out/v2_final/
+grids/v2_controls.yaml: 80 runs, at most 31 run-hours if every run trained to its cap, about 3 run-hours expected. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 07:44:03  grids/v2_controls.yaml
+80 jobs in grid, 0 already done, 80 to run
+[1/80] ok gpu=0 ec42851937b8 (0.1 min elapsed) -> out/v2_controls/logs/ec42851937b8.log
+[2/80] ok gpu=0 bb75f0b83b92 (0.2 min elapsed) -> out/v2_controls/logs/bb75f0b83b92.log
+[3/80] ok gpu=1 213afed83e63 (0.2 min elapsed) -> out/v2_controls/logs/213afed83e63.log
+[4/80] ok gpu=1 a461d3a7e422 (0.2 min elapsed) -> out/v2_controls/logs/a461d3a7e422.log
+[5/80] ok gpu=0 d407b5f51445 (0.3 min elapsed) -> out/v2_controls/logs/d407b5f51445.log
+[6/80] ok gpu=0 f3de6d04bed1 (0.3 min elapsed) -> out/v2_controls/logs/f3de6d04bed1.log
+[7/80] ok gpu=1 0b5f891d7c39 (0.3 min elapsed) -> out/v2_controls/logs/0b5f891d7c39.log
+[8/80] ok gpu=1 56f6fc91b38e (0.4 min elapsed) -> out/v2_controls/logs/56f6fc91b38e.log
+[9/80] ok gpu=0 f03e728e0f31 (0.4 min elapsed) -> out/v2_controls/logs/f03e728e0f31.log
+[10/80] ok gpu=0 8ca5b586508e (0.5 min elapsed) -> out/v2_controls/logs/8ca5b586508e.log
+[11/80] ok gpu=1 5978cb1fa940 (0.5 min elapsed) -> out/v2_controls/logs/5978cb1fa940.log
+[12/80] ok gpu=1 c7afe95c08ad (0.5 min elapsed) -> out/v2_controls/logs/c7afe95c08ad.log
+[13/80] ok gpu=0 dafc02dc7e4d (0.5 min elapsed) -> out/v2_controls/logs/dafc02dc7e4d.log
+[14/80] ok gpu=0 c4f59405da7f (0.6 min elapsed) -> out/v2_controls/logs/c4f59405da7f.log
+[15/80] ok gpu=1 2aabc8be90b7 (0.6 min elapsed) -> out/v2_controls/logs/2aabc8be90b7.log
+[16/80] ok gpu=1 8b9a2579b7b8 (0.7 min elapsed) -> out/v2_controls/logs/8b9a2579b7b8.log
+[17/80] ok gpu=0 7fe500665476 (0.7 min elapsed) -> out/v2_controls/logs/7fe500665476.log
+[18/80] ok gpu=0 636f1192774a (0.7 min elapsed) -> out/v2_controls/logs/636f1192774a.log
+[19/80] ok gpu=1 7264d5798b0e (0.7 min elapsed) -> out/v2_controls/logs/7264d5798b0e.log
+[20/80] ok gpu=0 d35f6c294c80 (0.8 min elapsed) -> out/v2_controls/logs/d35f6c294c80.log
+[21/80] ok gpu=1 da500a586163 (0.8 min elapsed) -> out/v2_controls/logs/da500a586163.log
+[22/80] ok gpu=0 3eaa58a175d9 (0.9 min elapsed) -> out/v2_controls/logs/3eaa58a175d9.log
+[23/80] ok gpu=1 b044a09554ae (0.9 min elapsed) -> out/v2_controls/logs/b044a09554ae.log
+[24/80] ok gpu=0 8504d14fda93 (0.9 min elapsed) -> out/v2_controls/logs/8504d14fda93.log
+[25/80] ok gpu=1 c6fc7edb774a (1.0 min elapsed) -> out/v2_controls/logs/c6fc7edb774a.log
+[26/80] ok gpu=0 06687ef88a19 (1.1 min elapsed) -> out/v2_controls/logs/06687ef88a19.log
+[27/80] ok gpu=0 5bb86921d7d5 (6.5 min elapsed) -> out/v2_controls/logs/5bb86921d7d5.log
+[28/80] ok gpu=1 808d8afb11d5 (6.6 min elapsed) -> out/v2_controls/logs/808d8afb11d5.log
+[29/80] ok gpu=0 8da55475c5e7 (6.7 min elapsed) -> out/v2_controls/logs/8da55475c5e7.log
+[30/80] ok gpu=1 c4d9a9f362c3 (6.7 min elapsed) -> out/v2_controls/logs/c4d9a9f362c3.log
+[31/80] ok gpu=1 ee68de9fdb18 (6.8 min elapsed) -> out/v2_controls/logs/ee68de9fdb18.log
+[32/80] ok gpu=0 c494c2d729da (6.8 min elapsed) -> out/v2_controls/logs/c494c2d729da.log
+[33/80] ok gpu=0 eb384f2bc6ed (6.8 min elapsed) -> out/v2_controls/logs/eb384f2bc6ed.log
+[34/80] ok gpu=1 d4d42348172b (6.8 min elapsed) -> out/v2_controls/logs/d4d42348172b.log
+[35/80] ok gpu=1 4104f974aa86 (6.9 min elapsed) -> out/v2_controls/logs/4104f974aa86.log
+[36/80] ok gpu=0 83889160f4cd (7.0 min elapsed) -> out/v2_controls/logs/83889160f4cd.log
+[37/80] ok gpu=0 b530e44b5150 (7.0 min elapsed) -> out/v2_controls/logs/b530e44b5150.log
+[38/80] ok gpu=1 d916e9e02ae2 (7.0 min elapsed) -> out/v2_controls/logs/d916e9e02ae2.log
+[39/80] ok gpu=1 1cdfc7879efd (7.0 min elapsed) -> out/v2_controls/logs/1cdfc7879efd.log
+[40/80] ok gpu=0 8c7586617c67 (7.1 min elapsed) -> out/v2_controls/logs/8c7586617c67.log
+[41/80] ok gpu=1 a4c4ece32c3f (7.8 min elapsed) -> out/v2_controls/logs/a4c4ece32c3f.log
+[42/80] ok gpu=0 ae577e9b4a05 (7.9 min elapsed) -> out/v2_controls/logs/ae577e9b4a05.log
+[43/80] ok gpu=1 0a3b250df987 (8.4 min elapsed) -> out/v2_controls/logs/0a3b250df987.log
+[44/80] ok gpu=1 34d91e0d2d92 (8.6 min elapsed) -> out/v2_controls/logs/34d91e0d2d92.log
+[45/80] ok gpu=0 c70b01875edf (14.4 min elapsed) -> out/v2_controls/logs/c70b01875edf.log
+[46/80] ok gpu=0 6d8d3b9ea444 (15.5 min elapsed) -> out/v2_controls/logs/6d8d3b9ea444.log
+[47/80] ok gpu=1 0184bb3e3193 (16.1 min elapsed) -> out/v2_controls/logs/0184bb3e3193.log
+[48/80] ok gpu=1 c9044f8c2099 (16.4 min elapsed) -> out/v2_controls/logs/c9044f8c2099.log
+[49/80] ok gpu=1 a5fa9d0b4d87 (16.4 min elapsed) -> out/v2_controls/logs/a5fa9d0b4d87.log
+[50/80] ok gpu=1 c466457fdaf0 (16.7 min elapsed) -> out/v2_controls/logs/c466457fdaf0.log
+[51/80] ok gpu=1 f5485ac62288 (16.7 min elapsed) -> out/v2_controls/logs/f5485ac62288.log
+[52/80] ok gpu=1 e6432a4f6191 (16.9 min elapsed) -> out/v2_controls/logs/e6432a4f6191.log
+[53/80] ok gpu=1 ae09bfea8a58 (16.9 min elapsed) -> out/v2_controls/logs/ae09bfea8a58.log
+[54/80] ok gpu=0 b426cb49664e (22.1 min elapsed) -> out/v2_controls/logs/b426cb49664e.log
+[55/80] ok gpu=0 8b1fc444762f (23.2 min elapsed) -> out/v2_controls/logs/8b1fc444762f.log
+[56/80] ok gpu=1 565275c04dea (23.6 min elapsed) -> out/v2_controls/logs/565275c04dea.log
+[57/80] ok gpu=1 b4aaca724443 (24.9 min elapsed) -> out/v2_controls/logs/b4aaca724443.log
+[58/80] ok gpu=1 1a4620e9b20c (25.4 min elapsed) -> out/v2_controls/logs/1a4620e9b20c.log
+[59/80] ok gpu=1 d3793f8995db (26.0 min elapsed) -> out/v2_controls/logs/d3793f8995db.log
+[60/80] ok gpu=1 8c05330b034d (26.5 min elapsed) -> out/v2_controls/logs/8c05330b034d.log
+[61/80] ok gpu=1 118ae6fe98e3 (27.0 min elapsed) -> out/v2_controls/logs/118ae6fe98e3.log
+[62/80] ok gpu=0 f75543f1d553 (27.1 min elapsed) -> out/v2_controls/logs/f75543f1d553.log
+[63/80] ok gpu=1 127a9827f852 (27.6 min elapsed) -> out/v2_controls/logs/127a9827f852.log
+[64/80] ok gpu=0 e3f1286c2114 (29.9 min elapsed) -> out/v2_controls/logs/e3f1286c2114.log
+[65/80] ok gpu=1 58fa9e4cd354 (31.5 min elapsed) -> out/v2_controls/logs/58fa9e4cd354.log
+[66/80] ok gpu=0 99cced4e8f42 (34.3 min elapsed) -> out/v2_controls/logs/99cced4e8f42.log
+[67/80] ok gpu=1 6531a3b310f2 (34.7 min elapsed) -> out/v2_controls/logs/6531a3b310f2.log
+[68/80] ok gpu=1 6e382c4f7b5d (34.9 min elapsed) -> out/v2_controls/logs/6e382c4f7b5d.log
+[69/80] ok gpu=1 69b59495c275 (35.2 min elapsed) -> out/v2_controls/logs/69b59495c275.log
+[70/80] ok gpu=1 12cdb3a2133b (35.4 min elapsed) -> out/v2_controls/logs/12cdb3a2133b.log
+[71/80] ok gpu=1 7eebf3cef62f (35.7 min elapsed) -> out/v2_controls/logs/7eebf3cef62f.log
+[72/80] ok gpu=1 f8ea1d85185b (35.9 min elapsed) -> out/v2_controls/logs/f8ea1d85185b.log
+[73/80] ok gpu=1 f13479fe45c2 (36.5 min elapsed) -> out/v2_controls/logs/f13479fe45c2.log
+[74/80] ok gpu=1 1669ce7e6fe7 (37.1 min elapsed) -> out/v2_controls/logs/1669ce7e6fe7.log
+[75/80] ok gpu=0 fac09461b2b1 (37.3 min elapsed) -> out/v2_controls/logs/fac09461b2b1.log
+[76/80] ok gpu=1 b5364a99f8e8 (37.7 min elapsed) -> out/v2_controls/logs/b5364a99f8e8.log
+[77/80] ok gpu=0 e3717c6316d7 (37.9 min elapsed) -> out/v2_controls/logs/e3717c6316d7.log
+[78/80] ok gpu=1 97d67a16679b (38.2 min elapsed) -> out/v2_controls/logs/97d67a16679b.log
+[79/80] ok gpu=1 edc89b69967b (38.6 min elapsed) -> out/v2_controls/logs/edc89b69967b.log
+[80/80] ok gpu=0 0273b3d142c0 (40.1 min elapsed) -> out/v2_controls/logs/0273b3d142c0.log
+All done in 40.1 min. Results in out/v2_controls/
+grids/v2_batch.yaml: 36 runs, at most 68 run-hours if every run trained to its cap. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 08:24:10  grids/v2_batch.yaml
+36 jobs in grid, 0 already done, 36 to run
+[1/36] ok gpu=0 6b5e7f1c4b78 (0.4 min elapsed) -> out/v2_batch/logs/6b5e7f1c4b78.log
+[2/36] ok gpu=0 c20ce7ff27fe (0.5 min elapsed) -> out/v2_batch/logs/c20ce7ff27fe.log
+[3/36] ok gpu=1 16501c0ed2d6 (0.6 min elapsed) -> out/v2_batch/logs/16501c0ed2d6.log
+[4/36] ok gpu=1 2af1d8dbe930 (0.6 min elapsed) -> out/v2_batch/logs/2af1d8dbe930.log
+[5/36] ok gpu=0 abd40ce8cfff (1.0 min elapsed) -> out/v2_batch/logs/abd40ce8cfff.log
+[6/36] ok gpu=0 30c8139ef256 (1.0 min elapsed) -> out/v2_batch/logs/30c8139ef256.log
+[7/36] ok gpu=0 5ae9e0c8b563 (4.1 min elapsed) -> out/v2_batch/logs/5ae9e0c8b563.log
+[8/36] ok gpu=0 6092d354a8e0 (7.0 min elapsed) -> out/v2_batch/logs/6092d354a8e0.log
+[9/36] ok gpu=0 a995550acbde (10.0 min elapsed) -> out/v2_batch/logs/a995550acbde.log
+[10/36] ok gpu=0 275c6d89a2cb (10.6 min elapsed) -> out/v2_batch/logs/275c6d89a2cb.log
+[11/36] ok gpu=0 64d395398434 (11.2 min elapsed) -> out/v2_batch/logs/64d395398434.log
+[12/36] ok gpu=0 2791ae6b9f82 (11.9 min elapsed) -> out/v2_batch/logs/2791ae6b9f82.log
+[13/36] ok gpu=0 b0c6ddbba383 (12.5 min elapsed) -> out/v2_batch/logs/b0c6ddbba383.log
+[14/36] ok gpu=0 d936464d71cb (13.1 min elapsed) -> out/v2_batch/logs/d936464d71cb.log
+[15/36] ok gpu=0 894d7f18b59c (13.8 min elapsed) -> out/v2_batch/logs/894d7f18b59c.log
+[16/36] ok gpu=1 81ce42d2e384 (14.2 min elapsed) -> out/v2_batch/logs/81ce42d2e384.log
+[17/36] ok gpu=1 e7a5190bcb0e (15.8 min elapsed) -> out/v2_batch/logs/e7a5190bcb0e.log
+[18/36] ok gpu=0 3d7c6ef25c52 (18.8 min elapsed) -> out/v2_batch/logs/3d7c6ef25c52.log
+[19/36] ok gpu=1 5e0bb1071429 (19.2 min elapsed) -> out/v2_batch/logs/5e0bb1071429.log
+[20/36] ok gpu=1 627a20b29e0f (20.9 min elapsed) -> out/v2_batch/logs/627a20b29e0f.log
+[21/36] ok gpu=0 09a85a54980f (21.6 min elapsed) -> out/v2_batch/logs/09a85a54980f.log
+[22/36] ok gpu=1 14506c6e852a (22.3 min elapsed) -> out/v2_batch/logs/14506c6e852a.log
+[23/36] ok gpu=0 cf75c9dafba7 (23.1 min elapsed) -> out/v2_batch/logs/cf75c9dafba7.log
+[24/36] ok gpu=1 4f0090c2a914 (23.8 min elapsed) -> out/v2_batch/logs/4f0090c2a914.log
+[25/36] ok gpu=1 34d9c1cc882d (23.9 min elapsed) -> out/v2_batch/logs/34d9c1cc882d.log
+[26/36] ok gpu=0 209aeee3c0a9 (24.7 min elapsed) -> out/v2_batch/logs/209aeee3c0a9.log
+[27/36] ok gpu=1 7d6765ce5bd1 (25.4 min elapsed) -> out/v2_batch/logs/7d6765ce5bd1.log
+[28/36] ok gpu=1 563844ef4d2f (25.5 min elapsed) -> out/v2_batch/logs/563844ef4d2f.log
+[29/36] ok gpu=0 eaa5f9250339 (26.2 min elapsed) -> out/v2_batch/logs/eaa5f9250339.log
+[30/36] ok gpu=0 c677cecb8dfe (33.5 min elapsed) -> out/v2_batch/logs/c677cecb8dfe.log
+[31/36] ok gpu=0 10e4bd1585b4 (36.6 min elapsed) -> out/v2_batch/logs/10e4bd1585b4.log
+[32/36] ok gpu=1 2215b7f707c3 (37.3 min elapsed) -> out/v2_batch/logs/2215b7f707c3.log
+[33/36] ok gpu=1 c3fe5a92f461 (37.4 min elapsed) -> out/v2_batch/logs/c3fe5a92f461.log
+[34/36] ok gpu=0 121bff54ed25 (40.1 min elapsed) -> out/v2_batch/logs/121bff54ed25.log
+[35/36] ok gpu=1 0dc707b2e23f (40.8 min elapsed) -> out/v2_batch/logs/0dc707b2e23f.log
+[36/36] ok gpu=0 b4f1c4a8becc (41.8 min elapsed) -> out/v2_batch/logs/b4f1c4a8becc.log
+All done in 41.8 min. Results in out/v2_batch/
+grids/v2_highrate.yaml: 40 runs, at most 17 run-hours if every run trained to its cap. With six runs at a time on two RTX 3090 Ti, wall-clock time is about run-hours / 3.6.
+=== 2026-12-06 09:05:56  grids/v2_highrate.yaml
+40 jobs in grid, 0 already done, 40 to run
+[1/40] ok gpu=0 c44349938133 (0.6 min elapsed) -> out/v2_highrate/logs/c44349938133.log
+[2/40] ok gpu=0 2ed1192eb77d (0.7 min elapsed) -> out/v2_highrate/logs/2ed1192eb77d.log
+[3/40] ok gpu=1 952909c96ff0 (0.7 min elapsed) -> out/v2_highrate/logs/952909c96ff0.log
+[4/40] ok gpu=1 99222971eab2 (0.8 min elapsed) -> out/v2_highrate/logs/99222971eab2.log
+[5/40] ok gpu=0 ca822e6e55be (1.3 min elapsed) -> out/v2_highrate/logs/ca822e6e55be.log
+[6/40] ok gpu=0 5a140dff4bf3 (1.3 min elapsed) -> out/v2_highrate/logs/5a140dff4bf3.log
+[7/40] ok gpu=1 f38b546319d2 (1.4 min elapsed) -> out/v2_highrate/logs/f38b546319d2.log
+[8/40] ok gpu=1 d3ec595bd450 (1.4 min elapsed) -> out/v2_highrate/logs/d3ec595bd450.log
+[9/40] ok gpu=0 11f726a7e074 (1.9 min elapsed) -> out/v2_highrate/logs/11f726a7e074.log
+[10/40] ok gpu=0 81f4b8c68689 (1.9 min elapsed) -> out/v2_highrate/logs/81f4b8c68689.log
+[11/40] ok gpu=1 6f8d4e13f5c5 (3.9 min elapsed) -> out/v2_highrate/logs/6f8d4e13f5c5.log
+[12/40] ok gpu=1 a9ce6625c808 (4.6 min elapsed) -> out/v2_highrate/logs/a9ce6625c808.log
+[13/40] ok gpu=0 768bd656ad47 (4.7 min elapsed) -> out/v2_highrate/logs/768bd656ad47.log
+[14/40] ok gpu=1 433a86aa5f42 (5.0 min elapsed) -> out/v2_highrate/logs/433a86aa5f42.log
+[15/40] ok gpu=0 8543c1155b7c (5.0 min elapsed) -> out/v2_highrate/logs/8543c1155b7c.log
+[16/40] ok gpu=0 f965c3fee138 (5.1 min elapsed) -> out/v2_highrate/logs/f965c3fee138.log
+[17/40] ok gpu=0 2cc818f09f45 (5.4 min elapsed) -> out/v2_highrate/logs/2cc818f09f45.log
+[18/40] ok gpu=1 e4dc0635c545 (5.4 min elapsed) -> out/v2_highrate/logs/e4dc0635c545.log
+[19/40] ok gpu=0 077a2f2e4d82 (5.5 min elapsed) -> out/v2_highrate/logs/077a2f2e4d82.log
+[20/40] ok gpu=0 dc7c4c57a193 (6.0 min elapsed) -> out/v2_highrate/logs/dc7c4c57a193.log
+[21/40] ok gpu=1 3a643fcce84a (6.9 min elapsed) -> out/v2_highrate/logs/3a643fcce84a.log
+[22/40] ok gpu=0 7d64c8ababc2 (7.3 min elapsed) -> out/v2_highrate/logs/7d64c8ababc2.log
+[23/40] ok gpu=1 01a9d0e0b542 (7.4 min elapsed) -> out/v2_highrate/logs/01a9d0e0b542.log
+[24/40] ok gpu=0 982b96b36115 (7.7 min elapsed) -> out/v2_highrate/logs/982b96b36115.log
+[25/40] ok gpu=1 4e9d91775648 (7.7 min elapsed) -> out/v2_highrate/logs/4e9d91775648.log
+[26/40] ok gpu=0 d725188b73de (7.7 min elapsed) -> out/v2_highrate/logs/d725188b73de.log
+[27/40] ok gpu=0 320c6016cae9 (8.0 min elapsed) -> out/v2_highrate/logs/320c6016cae9.log
+[28/40] ok gpu=0 cd6551c0b64c (8.1 min elapsed) -> out/v2_highrate/logs/cd6551c0b64c.log
+[29/40] ok gpu=1 c336046d0a9f (8.1 min elapsed) -> out/v2_highrate/logs/c336046d0a9f.log
+[30/40] ok gpu=1 d16f6b2673d1 (8.4 min elapsed) -> out/v2_highrate/logs/d16f6b2673d1.log
+[31/40] ok gpu=0 97bbdcae46b7 (16.7 min elapsed) -> out/v2_highrate/logs/97bbdcae46b7.log
+[32/40] ok gpu=0 226093d6ee8a (16.8 min elapsed) -> out/v2_highrate/logs/226093d6ee8a.log
+[33/40] ok gpu=1 fed8f64f66c3 (16.9 min elapsed) -> out/v2_highrate/logs/fed8f64f66c3.log
+[34/40] ok gpu=1 ae8c0589d4d0 (17.1 min elapsed) -> out/v2_highrate/logs/ae8c0589d4d0.log
+[35/40] ok gpu=0 1460362f5be3 (25.4 min elapsed) -> out/v2_highrate/logs/1460362f5be3.log
+[36/40] ok gpu=0 a6a75ffb95d2 (25.5 min elapsed) -> out/v2_highrate/logs/a6a75ffb95d2.log
+[37/40] ok gpu=1 820f052ed887 (25.7 min elapsed) -> out/v2_highrate/logs/820f052ed887.log
+[38/40] ok gpu=1 c914538c1518 (25.9 min elapsed) -> out/v2_highrate/logs/c914538c1518.log
+[39/40] ok gpu=0 77693745d804 (34.1 min elapsed) -> out/v2_highrate/logs/77693745d804.log
+[40/40] ok gpu=0 b1a48c0e99be (34.2 min elapsed) -> out/v2_highrate/logs/b1a48c0e99be.log
+All done in 34.2 min. Results in out/v2_highrate/
+=== 2026-12-06 09:40:07  finished: select final controls batch highrate

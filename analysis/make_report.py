@@ -4,8 +4,11 @@
 
 `results/` must contain the run folders lr_sweep/, main_grid/, main_tuned/ and controls_tuned/
 (each run = one sub-folder with summary.json and metrics.csv, as written by sl_lr_learning.py).
+This file makes the figures and tables of the first round of experiments. If the folders of the
+second round (v2_*) are there as well, it then calls analysis/report_v2.py, which writes
+v2_fig_*.pdf, v2_tab_*.tex and v2_numbers.txt (see the docstring of that file).
 
-Outputs (in --out):
+Outputs of the first round (in --out):
     fig_curves.pdf      validation loss against training step, Adam vs Muon, three task sizes
     fig_scaling.pdf     plateau length against T for every d, all four optimizer settings
     fig_ratio.pdf       plateau(Adam) / plateau(Muon): steps, update norm, best-of-two learning rates
@@ -62,6 +65,8 @@ plt.rcParams.update({
 def load_runs(root):
     rows = []
     for path in glob.glob(os.path.join(root, "*", "*", "summary.json")):
+        if path.split(os.sep)[-3].startswith("v2_"):  # second round: analysis/report_v2.py
+            continue
         with open(path) as f:
             s = json.load(f)
         s["grid"] = path.split(os.sep)[-3]
@@ -479,6 +484,12 @@ def main():
     fig_scaling(df, args.out)
     fig_ratio(df, args.out)
     fig_lr_sweep(df, args.out)
+    if os.path.isdir(os.path.join(args.results, "v2_final")):
+        import report_v2  # same folder as this file
+
+        report_v2.main(args.results, args.out)
+    else:
+        print(f"no second-round runs ({args.results}/v2_final) found: skipped the second-round figures and tables")
 
 
 if __name__ == "__main__":

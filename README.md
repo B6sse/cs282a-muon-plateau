@@ -12,7 +12,33 @@ trained with **Muon** instead of **Adam**.
 This repository is a fork of the authors' code (see `NOTICE.md`). It contains what we added, the
 saved output of all our runs, and one script that regenerates every figure and table in our report.
 
-## Results in short (report draft 1)
+## Results in short
+
+The learning rate is chosen separately for each optimizer and each task size on three seeds. The
+numbers below come from five other seeds (second round of experiments).
+
+- Muon leaves the plateau sooner than Adam at all 16 task sizes: 1.2x sooner at
+  `(d, T) = (16, 32)`, 10.2x at `(128, 256)`, 2.2x at the median.
+- The difference grows with the task. A power law `c * d^a * T^b` fitted to the plateau length
+  has exponents `a = 1.70`, `b = 1.26` for Adam and `a = 1.20`, `b = 0.89` for Muon.
+- At the two sizes where we tested it, the gain comes from the value and output matrices of the
+  attention layers: with Muon on these alone the plateau is 3x to 5x shorter than with Adam.
+  Adding Muon on the query and key matrices made every combination slower.
+- Giving Adam a separate learning rate for the hidden matrices, as Muon has, does not help it.
+  The selected rate is the same as for plain Adam at 13 of the 16 sizes, and at the other three
+  the plateau is not clearly shorter.
+- The first round had very long plateaus at large sizes. At `(64, 128)` with Muon at 3e-3 the
+  plateau is 15,856 steps when the parameters that Muon does not update train at the same rate
+  (as in the first round) and 1,436 steps when they train at 3e-4. At `(128, 128)` with Adam at
+  3e-4 it is 72,936 steps at batch size 32 and 6,262 at batch size 128.
+
+Five seeds per setting, three for the batch sizes. The rule for choosing the learning rate was
+tightened after the final runs, see "Rerun the second-round experiments" below. The report
+lists the other caveats.
+
+### First round (report draft 1)
+
+One learning rate per optimizer for all task sizes, three seeds.
 
 - Adam at the learning rate of Zucchet et al. (1e-4) reproduces their power law: exponents 1.25 in
   `d` and 0.77 in `T`, against their 1.29 and 0.80.
@@ -24,7 +50,8 @@ saved output of all our runs, and one script that regenerates every figure and t
 - For both optimizers the plateau becomes several times longer than the power law predicts once
   the task is large for the chosen learning rate.
 
-These numbers rest on three seeds per setting. The report lists the caveats.
+The second round replaces these conclusions: with the rate chosen per size, Muon is faster at
+every size, and its path through weight space is longer than Adam's at 13 of the 16 sizes.
 
 ## Reproduce every figure and table
 
@@ -35,14 +62,51 @@ pip install -r requirements.txt
 python analysis/make_report.py --results results --out report_assets
 ```
 
-This writes `fig_*.pdf` (loss curves, scaling plot, Adam/Muon ratios, learning-rate sweep, training
-against validation loss), `tab_*.tex` (the tables the report includes) and `numbers.txt` (every
-number quoted in the text).
+Second round (`analysis/report_v2.py`, called by the command above):
+
+| File | What |
+|---|---|
+| `v2_fig_scaling.pdf` | plateau length against `T` for every `d`, Adam and Muon, with the fitted power laws |
+| `v2_fig_ratio.pdf` | plateau of Adam divided by plateau of Muon at the 16 sizes |
+| `v2_fig_curves.pdf` | validation loss and attention on the relevant token against training step |
+| `v2_fig_controls.pdf` | Muon on every subset of the hidden matrices |
+| `v2_fig_highrate.pdf` | Muon at `(64, 128)`: effect of the learning rate of the other parameters |
+| `v2_fig_batch.pdf` | plateau length against batch size |
+| `v2_tab_main.tex`, `v2_tab_fits.tex` | plateau lengths and rates at the 16 sizes; fitted exponents |
+| `v2_tab_select_*.tex` | the learning-rate selection runs of the three arms |
+| `v2_tab_also_run.tex` | runs on the report seeds at rates that are not the reported ones |
+| `v2_tab_two_rate.tex` | Adam with two learning rates against plain Adam |
+| `v2_tab_controls.tex`, `v2_tab_controls_first.tex` | the control and its first run |
+| `v2_tab_batch.tex`, `v2_tab_movement.tex` | batch sizes with gradient signal/noise; update norm and distance moved |
+| `v2_numbers.txt` | every number quoted in the text |
+
+First round: `fig_*.pdf` (loss curves, scaling plot, Adam/Muon ratios, learning-rate sweep,
+training against validation loss), `tab_*.tex` and `numbers.txt`.
 
 ## Saved runs (`results/`)
 
-One sub-folder per run with `summary.json` (plateau length and final losses), `metrics.csv`
-(losses and cumulative update norm every 50 steps) and `config.yaml`.
+One sub-folder per run with `summary.json` (plateau length, final losses and the settings),
+`metrics.csv` (one row per evaluation, every 50 steps) and `config.yaml`. In the second round
+`metrics.csv` also has the attention on the relevant token, the update norm per parameter group
+and the distance from the initial weights. `results/run_logs/` has the console output of the
+three second-round launches, with the selection tables as they were printed at the time.
+
+Second round, 1,039 runs:
+
+| Folder | Runs | What |
+|---|---|---|
+| `v2_select_adam` | 183 | learning-rate selection for Adam, 3 selection seeds (100-102) |
+| `v2_select_muon` | 201 | the same for Muon |
+| `v2_select_split` | 144 | the same for Adam with two learning rates |
+| `v2_final` | 160 | Adam and Muon at the rates first selected, 16 sizes, 5 report seeds (0-4) |
+| `v2_final_extra` | 35 | the next lower rate where a rate in `v2_final` did not hold: Muon 1e-2 at five small sizes, Adam 3e-4 at (64, 128) and (128, 64) |
+| `v2_final_split` | 80 | Adam with two learning rates at its selected rates, 16 sizes, 5 seeds |
+| `v2_controls_extra` | 80 | Muon on every subset of query/key, value/output and MLP matrices at (32, 64) and (64, 128), 5 seeds |
+| `v2_controls` | 80 | first run of that control, at rates at which not every arm finishes; shown in the appendix only |
+| `v2_batch` | 36 | batch size 32 / 128 / 512 at (64, 64) and (128, 128), 3 seeds, gradient signal and noise measured |
+| `v2_highrate` | 40 | Muon at 1e-3 to 3e-2 at (64, 128), other parameters at Muon's rate or at 3e-4, 5 seeds |
+
+First round, 264 runs:
 
 | Folder | Runs | What |
 |---|---|---|
@@ -55,7 +119,7 @@ One sub-folder per run with `summary.json` (plateau length and final losses), `m
 
 The 16 task sizes are `d` in {16, 32, 64, 128} times `T` in {32, 64, 128, 256}.
 
-## Second round (final report)
+## Rerun the second-round experiments
 
 The first round used one learning rate per optimizer for all task sizes. The second round
 chooses the rate separately for every `(d, T)` and reports on seeds that were not used for the
@@ -75,13 +139,29 @@ GPUS=0,1,2,3 PER_GPU=3 bash scripts/run_v2.sh
 | `batch` | `v2_batch` | batch size 32 / 128 / 512 at (64, 64) and (128, 128), with gradient signal and noise measured |
 | `highrate` | `v2_highrate` | Muon at 1e-3 to 3e-2 at (64, 128), 5 seeds |
 | `split` | `v2_select_split`, `v2_final_split` | third arm, run separately with `bash scripts/run_v2.sh split`: Adam with two learning rates, selected and reported like the other two |
-| `extra` | `v2_final_extra`, `v2_controls_extra` | added after looking at the final runs, run with `bash scripts/run_v2.sh extra`: Muon at 1e-2 at the five smallest sizes and Adam at 3e-4 at (64, 128) and (128, 64), because at the first selected rates the loss rose again or diverged in some runs; and the control repeated at rates at which every arm can finish |
+| `extra` | `v2_final_extra`, `v2_controls_extra` | added after looking at the final runs, run with `bash scripts/run_v2.sh extra`: Muon at 1e-2 at five small sizes and Adam at 3e-4 at (64, 128) and (128, 64), because at the first selected rates the loss rose again or diverged in some runs; and the control repeated at rates at which every arm can finish |
 
 `scripts/make_grids_v2.py` writes the grid files (its docstring explains the rate windows and
 the step caps), `analysis/select_lr.py` applies the selection rule and stores the choice in
 `grids/v2_selected.json`. In all second-round Muon runs the parameters that Muon does not
 update use Adam at the rate selected for Adam at that size, so an Adam run and a Muon run
 differ only in how the 12 hidden matrices are trained.
+
+The rule we fixed before the runs was: among the rates at which all three selection seeds leave
+the plateau, take the one with the shortest mean plateau. The final runs showed that this is
+not enough. With Muon at 3e-2 on small tasks the loss reaches 0.1 and then rises again, and with
+Adam at 1e-3 the loss diverged in one of five runs at (64, 128) and in two of five at (128, 64).
+The reported numbers therefore also require that the loss stays below 0.1 until the run ends,
+and the `extra` stage ran the next lower rate at the seven sizes where that was needed.
+`analysis/report_v2.py` applies this rule and states it in its docstring. `v2_tab_main.tex`
+marks the sizes where the rate changed, and `v2_tab_also_run.tex` lists the runs at the rates
+that were dropped. At (64, 128) and (128, 64) the Muon runs keep Adam at 1e-3 on the other
+parameters, the rate first selected for Adam there, while the reported Adam runs use 3e-4.
+
+The default stages took about 8 hours and `split` about 4 hours on two RTX 5080 with two runs
+per GPU (`PER_GPU=2`; a run at `T = 256` needs about 6 GB of GPU memory). `extra` took 43 minutes
+on a second rented machine. The grids of the rate extensions were temporary files; the settings
+of every run are in its `config.yaml`.
 
 That still leaves Muon with two learning rates (hidden matrices, everything else) against one
 for Adam. The third arm, "Adam with two rates" (`training.opt=adamw_split`), closes this gap:
