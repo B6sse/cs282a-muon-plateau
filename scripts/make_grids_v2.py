@@ -50,6 +50,23 @@ by then is at least CAP_FACTOR times slower than a rate we already know, so it c
 best. Sizes where no first-round setting finished get NO_REFERENCE_CAP. The final runs always
 use the full cap of 200,000 steps.
 
+Runs added after looking at the final runs (scripts/run_v2.sh extra). The selection rule only
+asked when the validation loss first reached 0.1, not whether it stayed there:
+
+  python scripts/make_grids_v2.py extra
+      -> grids/v2_final_extra.yaml
+           Muon at 1e-2 at the five smallest sizes. The rule had picked 3e-2 there; in most of
+           those runs the loss reaches 0.1 and then rises again. With the added requirement
+           that the loss stays below 0.1 for the rest of a selection run, four of the five
+           sizes move to 1e-2; at (16, 32) 3e-2 passes on the selection seeds but rises again
+           in three of the five report seeds, so the next lower rate is run there as well.
+           Adam at 3e-4 at (64, 128) and (128, 64). Its selected rate 1e-3 diverged in one
+           and two of the five report seeds, so the next lower rate is run as well.
+      -> grids/v2_controls_extra.yaml
+           The control (Muon on every subset of qk, vo, mlp) again, at rates at which every
+           arm can finish: at (32, 64) with Muon 1e-2 instead of 3e-2, and at (64, 128) with
+           Adam 3e-4 instead of 1e-3 on the parameters Muon does not update.
+
 Every command prints the number of runs and an estimate of the compute.
 """
 import argparse
@@ -405,9 +422,46 @@ def make_highrate():
     write_grid("grids/v2_highrate.yaml", "v2_highrate", header, fixed, subgrids)
 
 
+def make_extra():
+    """Runs added after the final runs; the reasons are in the module docstring."""
+    fixed = dict(FIXED, **{"training.batch_size": 32, "training.stop_multiple": 2.0})
+    final = []
+    for d, T in [(16, 32), (16, 64), (16, 128), (32, 32), (32, 64)]:
+        final.append({"training.opt": ["muon"], "training.lr": [1e-2], "training.adamw_lr": [1e-3], **cell(d, T),
+                      "training.iters": [FULL_CAP], "run.random_seed": REPORT_SEEDS, "_expected_steps": 1000})
+    for (d, T), expected in [((64, 128), 9000), ((128, 64), 12000)]:
+        final.append({"training.opt": ["adamw"], "training.lr": [3e-4], **cell(d, T),
+                      "training.iters": [FULL_CAP], "run.random_seed": REPORT_SEEDS, "_expected_steps": expected})
+    header = [
+        "Second round, added to the main comparison after looking at the final runs. Same seeds,",
+        "cap and stopping rule as grids/v2_final.yaml.",
+        "Muon at 1e-2 at the five smallest sizes: at the first selected rate, 3e-2, the loss reaches",
+        "0.1 and then rises again in most runs.",
+        "Adam at 3e-4 at (64, 128) and (128, 64): at its selected rate, 1e-3, one and two of the five",
+        "runs diverged.",
+    ]
+    write_grid("grids/v2_final_extra.yaml", "v2_final_extra", header, fixed, final)
+
+    controls = []
+    for (d, T), lr_muon, lr_adam in [((32, 64), 1e-2, 1e-3), ((64, 128), 3e-3, 3e-4)]:
+        controls.append({"training.opt": ["adamw"], "training.lr": [lr_adam], **cell(d, T),
+                         "training.iters": [50000], "run.random_seed": REPORT_SEEDS})
+        controls.append({"training.opt": ["muon"], "training.lr": [lr_muon], "training.adamw_lr": [lr_adam],
+                         "training.muon_groups": MUON_SUBSETS, **cell(d, T),
+                         "training.iters": [50000], "run.random_seed": REPORT_SEEDS})
+    header = [
+        "Second round, the control (Muon on every subset of qk, vo and mlp) at rates at which every",
+        "arm can finish. In grids/v2_controls.yaml the Muon rate at (32, 64) was 3e-2, where the loss",
+        "rises again after reaching 0.1, and at (64, 128) the parameters outside the Muon subset used",
+        "Adam at 1e-3, which diverged in some runs. Here: (32, 64) with Muon 1e-2 and Adam 1e-3,",
+        "(64, 128) with Muon 3e-3 and Adam 3e-4. 5 seeds, cap 50,000 steps.",
+    ]
+    write_grid("grids/v2_controls_extra.yaml", "v2_controls_extra", header, fixed, controls)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["select", "final", "final_split", "controls", "batch", "highrate"])
+    ap.add_argument("what", choices=["select", "final", "final_split", "controls", "batch", "highrate", "extra"])
     ap.add_argument("--opt", choices=["adamw", "muon", "adamw_split"], help="for 'select'")
     ap.add_argument("--results", default="results", help="first-round runs, used to place the rate windows and caps")
     ap.add_argument("--selected", default=SELECTED_FILE)
@@ -431,6 +485,8 @@ def main():
         make_controls(args.selected)
     elif args.what == "batch":
         make_batch()
+    elif args.what == "extra":
+        make_extra()
     else:
         make_highrate()
 

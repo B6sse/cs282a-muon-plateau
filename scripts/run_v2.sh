@@ -15,6 +15,9 @@
 #   split     third arm, not part of the default list: Adam with two learning rates (one for the
 #             hidden matrices, one for the rest, as Muon has). Selects the rate of the hidden
 #             matrices per task size, then runs 5 new seeds. Needs the results of 'select'.
+#   extra     not part of the default list: runs added after looking at the final runs (rates
+#             at which the loss stays low; the control at rates where every arm can finish).
+#             Does not need any earlier results. See the docstring of scripts/make_grids_v2.py.
 #
 # 'batch' and 'highrate' do not depend on the other stages, so they can run at the same time
 # on a second machine. Every stage can be restarted: finished runs are skipped.
@@ -66,13 +69,18 @@ for stage in $STAGES; do
       python scripts/make_grids_v2.py highrate
       run grids/v2_highrate.yaml
       ;;
+    extra)
+      python scripts/make_grids_v2.py extra
+      run grids/v2_final_extra.yaml
+      run grids/v2_controls_extra.yaml
+      ;;
     split)
       select_rates adamw_split split
       python scripts/make_grids_v2.py final_split
       run grids/v2_final_split.yaml
       ;;
     *)
-      echo "unknown stage '$stage' (use: select final controls batch highrate split)" >&2
+      echo "unknown stage '$stage' (use: select final controls batch highrate split extra)" >&2
       exit 1
       ;;
   esac

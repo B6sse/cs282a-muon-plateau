@@ -1,0 +1,62 @@
+# Second round, the control (Muon on every subset of qk, vo and mlp) at rates at which every
+# arm can finish. In grids/v2_controls.yaml the Muon rate at (32, 64) was 3e-2, where the loss
+# rises again after reaching 0.1, and at (64, 128) the parameters outside the Muon subset used
+# Adam at 1e-3, which diverged in some runs. Here: (32, 64) with Muon 1e-2 and Adam 1e-3,
+# (64, 128) with Muon 3e-3 and Adam 3e-4. 5 seeds, cap 50,000 steps.
+# Written by scripts/make_grids_v2.py; do not edit by hand.
+name: v2_controls_extra
+program: sl_lr_learning.py
+fixed:
+  dataset: single_location_linear_regression
+  dataset.show_relevant_token: true
+  dataset.random_relevant_token_positions: true
+  dataset.burstiness: 1
+  dataset.p_repeat: 0
+  dataset.iters: 64
+  dataset.train_data_size: 4096
+  dataset.test_data_size: 2048
+  model: transformer
+  model.n_layers: 2
+  model.n_heads: 4
+  model.embedding_dim: 256
+  model.pos_enc: sin_cos
+  training.wd: 0.0
+  training.scheduler: none
+  training.eval_interval: 50
+  training.save_checkpoint: false
+  training.csv_log: true
+  training.stop_threshold: 0.1
+  training.steps_after_emergence: 500
+  run.det_run: false
+  run.wandb_writer: false
+  training.batch_size: 32
+  training.stop_multiple: 2.0
+grids:
+  - training.opt: [adamw]
+    training.lr: [0.001]
+    dataset.dimension: [32]
+    dataset.sequence_length: [64]
+    training.iters: [50000]
+    run.random_seed: [0, 1, 2, 3, 4]
+  - training.opt: [muon]
+    training.lr: [0.01]
+    training.adamw_lr: [0.001]
+    training.muon_groups: [qk, vo, mlp, qk+vo, qk+mlp, vo+mlp, all]
+    dataset.dimension: [32]
+    dataset.sequence_length: [64]
+    training.iters: [50000]
+    run.random_seed: [0, 1, 2, 3, 4]
+  - training.opt: [adamw]
+    training.lr: [0.0003]
+    dataset.dimension: [64]
+    dataset.sequence_length: [128]
+    training.iters: [50000]
+    run.random_seed: [0, 1, 2, 3, 4]
+  - training.opt: [muon]
+    training.lr: [0.003]
+    training.adamw_lr: [0.0003]
+    training.muon_groups: [qk, vo, mlp, qk+vo, qk+mlp, vo+mlp, all]
+    dataset.dimension: [64]
+    dataset.sequence_length: [128]
+    training.iters: [50000]
+    run.random_seed: [0, 1, 2, 3, 4]

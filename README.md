@@ -75,6 +75,7 @@ GPUS=0,1,2,3 PER_GPU=3 bash scripts/run_v2.sh
 | `batch` | `v2_batch` | batch size 32 / 128 / 512 at (64, 64) and (128, 128), with gradient signal and noise measured |
 | `highrate` | `v2_highrate` | Muon at 1e-3 to 3e-2 at (64, 128), 5 seeds |
 | `split` | `v2_select_split`, `v2_final_split` | third arm, run separately with `bash scripts/run_v2.sh split`: Adam with two learning rates, selected and reported like the other two |
+| `extra` | `v2_final_extra`, `v2_controls_extra` | added after looking at the final runs, run with `bash scripts/run_v2.sh extra`: Muon at 1e-2 at the five smallest sizes and Adam at 3e-4 at (64, 128) and (128, 64), because at the first selected rates the loss rose again or diverged in some runs; and the control repeated at rates at which every arm can finish |
 
 `scripts/make_grids_v2.py` writes the grid files (its docstring explains the rate windows and
 the step caps), `analysis/select_lr.py` applies the selection rule and stores the choice in
